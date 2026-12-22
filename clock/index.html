@@ -4,42 +4,56 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#000800">
-<title>Matrix Clock | The Scientifiction Institute</title>
+<title>Clock | The Scientifiction Institute</title>
 <style>
 @font-face{font-family:"Oxanium";font-weight:300;font-display:swap;src:url(oxanium-300.woff2) format("woff2")}
 @font-face{font-family:"Oxanium";font-weight:500;font-display:swap;src:url(oxanium-500.woff2) format("woff2")}
-:root{--g:#22c24a;--gd:#178a35;--bg:#000800}
+@font-face{font-family:"Orbitron";font-weight:700;font-display:swap;src:url(orbitron-700.woff2) format("woff2")}
+@font-face{font-family:"Cinzel";font-weight:600;font-display:swap;src:url(cinzel-600.woff2) format("woff2")}
+@font-face{font-family:"Cinzel";font-weight:700;font-display:swap;src:url(cinzel-700.woff2) format("woff2")}
+
+/* ---------- theme variables ---------- */
+body{--ff:"Oxanium",ui-monospace,Menlo,Consolas,monospace;--bg:#000800;--g:#22c24a;--gd:#178a35;--gl:rgba(0,255,65,.25);
+  --tw:300;--ts:min(11vw,30vh);--dw:.64em;--cw:.3em;--dwt:500;--dls:.3em;--ds:min(1.9vw,3.8vh);
+  --glow:0 0 .05em rgba(34,194,74,.55),0 0 .3em var(--gl);--veil:0,8,0}
+body.t-bold{--ff:"Orbitron",ui-monospace,Menlo,Consolas,monospace;--g:#00ff41;--gd:#00b82e;--gl:rgba(0,255,65,.35);
+  --tw:700;--ts:min(14.2vw,40vh);--dw:.8em;--cw:.34em;--dwt:700;--dls:.32em;--ds:min(2.6vw,5.2vh);
+  --glow:0 0 .06em #00ff41,0 0 .22em rgba(0,255,65,.65),0 0 .6em rgba(0,255,65,.35)}
+body.t-steam{--ff:"Cinzel",Georgia,"Times New Roman",serif;--bg:#0b0603;--g:#ffb347;--gd:#b07a34;--gl:rgba(255,150,40,.28);
+  --tw:600;--ts:min(10.5vw,28vh);--dw:.68em;--cw:.3em;--dwt:600;--dls:.34em;--ds:min(1.9vw,3.8vh);
+  --glow:0 0 .04em rgba(255,200,110,.7),0 0 .28em var(--gl),0 0 .7em rgba(255,110,20,.18);--veil:11,6,3}
+
 *{box-sizing:border-box}
-html,body{margin:0;height:100%;background:var(--bg);color:var(--g);overflow:hidden;
-  font:14px/1.4 "Oxanium",ui-monospace,Menlo,Consolas,monospace}
-#rain{position:fixed;inset:0;width:100%;height:100%;display:block}
-/* soft dark pool behind the clock so the digits stay readable over the rain */
+html,body{margin:0;height:100%;background:var(--bg);color:var(--g);overflow:hidden;font:14px/1.4 var(--ff)}
+#bg{position:fixed;inset:0;width:100%;height:100%;display:block}
 #veil{position:fixed;inset:0;pointer-events:none;
-  background:radial-gradient(ellipse 62% 34% at 50% 50%,rgba(0,8,0,.78),rgba(0,8,0,.35) 60%,transparent 100%)}
+  background:radial-gradient(ellipse 62% 34% at 50% 50%,rgba(var(--veil),.78),rgba(var(--veil),.35) 60%,transparent 100%)}
 #stage{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2.2vh;pointer-events:none}
-#time{display:flex;align-items:baseline;justify-content:center;font-weight:300;line-height:1;
-  font-size:min(11vw,30vh);color:var(--g);
-  text-shadow:0 0 .05em rgba(34,194,74,.55),0 0 .3em rgba(0,255,65,.25)}
-#time .d{display:inline-block;width:.64em;text-align:center}
-#time .c{display:inline-block;width:.3em;text-align:center;transition:opacity .15s}
+#time{display:flex;align-items:baseline;justify-content:center;font-weight:var(--tw);line-height:1;font-size:var(--ts);
+  color:var(--g);text-shadow:var(--glow)}
+#time .d{display:inline-block;width:var(--dw);text-align:center}
+#time .c{display:inline-block;width:var(--cw);text-align:center;transition:opacity .15s}
 #time .c.off{opacity:.12}
 #ampm{font-size:.2em;margin-left:.4em;align-self:flex-end;opacity:.85;letter-spacing:.05em}
-#date{font-weight:500;letter-spacing:.3em;text-transform:uppercase;font-size:min(1.9vw,3.8vh);color:var(--gd);
-  text-shadow:0 0 .5em rgba(0,255,65,.2);white-space:nowrap}
+#date{font-weight:var(--dwt);letter-spacing:var(--dls);text-transform:uppercase;font-size:var(--ds);color:var(--gd);
+  text-shadow:0 0 .5em var(--gl);white-space:nowrap}
 body.nodate #date{display:none}
+/* steampunk brass plate behind the digits */
+body.t-steam #time{padding:.14em .42em .1em;border:.022em solid rgba(214,150,60,.55);border-radius:.06em;
+  box-shadow:inset 0 0 0 .05em rgba(11,6,3,.9),inset 0 0 0 .062em rgba(214,150,60,.28),0 0 .5em rgba(255,140,30,.12);
+  background:rgba(14,8,3,.55)}
 /* controls */
 #ctl{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:space-between;align-items:flex-end;
   padding:18px 20px;transition:opacity .4s;gap:12px;flex-wrap:wrap}
 #ctl.hide{opacity:0;pointer-events:none}
 body.idle{cursor:none}
 .btns{display:flex;gap:10px;flex-wrap:wrap}
-button,.back{font:500 12px/1 "Oxanium",ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;
-  color:var(--g);background:rgba(0,16,0,.72);border:1px solid rgba(0,255,65,.55);padding:11px 14px;cursor:pointer;
-  text-decoration:none;display:inline-flex;align-items:center;gap:8px;border-radius:2px;
-  backdrop-filter:blur(2px)}
-button:hover,.back:hover,button:focus-visible,.back:focus-visible{background:rgba(0,255,65,.16);box-shadow:0 0 12px rgba(0,255,65,.45);outline:none}
-button[aria-pressed=true]{background:rgba(0,255,65,.2)}
-.back{border-color:rgba(0,255,65,.3);color:var(--gd)}
+button,.back{font:500 12px/1 var(--ff);letter-spacing:.14em;text-transform:uppercase;
+  color:var(--g);background:rgba(var(--veil),.78);border:1px solid color-mix(in srgb,var(--g) 55%,transparent);padding:11px 14px;cursor:pointer;
+  text-decoration:none;display:inline-flex;align-items:center;gap:8px;border-radius:2px;backdrop-filter:blur(2px)}
+button:hover,.back:hover,button:focus-visible,.back:focus-visible{background:color-mix(in srgb,var(--g) 18%,transparent);box-shadow:0 0 12px color-mix(in srgb,var(--g) 45%,transparent);outline:none}
+button[aria-pressed=true]{background:color-mix(in srgb,var(--g) 20%,transparent)}
+.back{border-color:color-mix(in srgb,var(--g) 30%,transparent);color:var(--gd)}
 svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #hint{position:fixed;top:14px;left:0;right:0;text-align:center;color:var(--gd);font-size:11px;letter-spacing:.2em;
   text-transform:uppercase;opacity:.8;transition:opacity .4s;pointer-events:none}
@@ -48,17 +62,21 @@ svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2;stroke-l
 @media (prefers-reduced-motion:reduce){#time .c{transition:none}}
 </style>
 </head>
-<body>
-<canvas id="rain" aria-hidden="true"></canvas>
+<body class="t-matrix">
+<canvas id="bg" aria-hidden="true"></canvas>
 <div id="veil" aria-hidden="true"></div>
 <div id="stage">
   <div id="time" role="timer" aria-label="Current time"></div>
   <div id="date"></div>
 </div>
-<div id="hint">F fullscreen &middot; T 12/24h &middot; D date &middot; double-click to toggle fullscreen</div>
+<div id="hint">F fullscreen &middot; M theme &middot; T 12/24h &middot; D date &middot; double-click toggles fullscreen</div>
 <div id="ctl">
   <a class="back" href="../" title="Back to The Scientifiction Institute">&larr; Institute</a>
   <div class="btns">
+    <button id="bth" type="button" title="Change theme (M)">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7"/><rect x="13" y="4" width="7" height="7"/><rect x="4" y="13" width="7" height="7"/><rect x="13" y="13" width="7" height="7"/></svg>
+      <span id="bthl">Theme</span>
+    </button>
     <button id="b24" type="button" aria-pressed="true" title="Toggle 12/24 hour (T)">24h</button>
     <button id="bdate" type="button" aria-pressed="true" title="Show or hide the date (D)">Date</button>
     <button id="bfs" type="button" title="Fullscreen (F)">
@@ -71,23 +89,20 @@ svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2;stroke-l
 <script>
 (()=>{
 "use strict";
-/* ---------- tiny safe storage (can throw in some contexts) ---------- */
 const store={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:v}catch(e){return d}},
              set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
-
-/* ---------- state ---------- */
+const THEMES=[{id:"matrix",name:"Matrix",bg:"#000800"},{id:"bold",name:"Matrix Bold",bg:"#000800"},{id:"steam",name:"Steampunk",bg:"#0b0603"}];
+let themeIx=Math.max(0,THEMES.findIndex(t=>t.id===store.get("mc.theme","matrix")));
 let h24=store.get("mc.h24","1")==="1";
 let showDate=store.get("mc.date","1")==="1";
 
-/* ---------- clock ---------- */
+/* ================= clock ================= */
 const timeEl=document.getElementById("time"),dateEl=document.getElementById("date");
 const b24=document.getElementById("b24"),bdate=document.getElementById("bdate");
 const DAYS=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
 const MONTHS=["January","February","March","April","May","June","July","August","September","October","November","December"];
-// build fixed-width cells once so the digits never jitter
 const cells=[];
-const layout="dd:dd:dd";
-for(const ch of layout){const s=document.createElement("span");s.className=ch===":"?"c":"d";s.textContent=ch===":"?":":"0";timeEl.appendChild(s);cells.push(s)}
+for(const ch of "dd:dd:dd"){const s=document.createElement("span");s.className=ch===":"?"c":"d";s.textContent=ch===":"?":":"0";timeEl.appendChild(s);cells.push(s)}
 const ampm=document.createElement("span");ampm.id="ampm";timeEl.appendChild(ampm);
 const pad=n=>String(n).padStart(2,"0");
 let lastSec=-1;
@@ -99,12 +114,12 @@ function tick(){
   const str=pad(H)+":"+pad(M)+":"+pad(sec);
   for(let i=0;i<cells.length;i++){
     const c=cells[i];
-    if(c.className.indexOf("c")===0){c.classList.toggle("off",sec%2===1)}   // blinking colons
+    if(c.className.indexOf("c")===0)c.classList.toggle("off",sec%2===1);
     else if(c.textContent!==str[i])c.textContent=str[i];
   }
   ampm.textContent=suffix;
   dateEl.textContent=DAYS[now.getDay()]+" \u00b7 "+MONTHS[now.getMonth()]+" "+now.getDate()+", "+now.getFullYear();
-  document.title=str+(suffix?" "+suffix:"")+" | Matrix Clock";
+  document.title=str+(suffix?" "+suffix:"")+" | Clock";
 }
 function applyPrefs(){
   b24.textContent=h24?"24h":"12h";b24.setAttribute("aria-pressed",h24);
@@ -115,54 +130,133 @@ function applyPrefs(){
 b24.onclick=()=>{h24=!h24;store.set("mc.h24",h24?"1":"0");applyPrefs()};
 bdate.onclick=()=>{showDate=!showDate;store.set("mc.date",showDate?"1":"0");applyPrefs()};
 
-/* ---------- matrix rain ---------- */
-const cv=document.getElementById("rain"),ctx=cv.getContext("2d");
+/* ================= canvas + shared bits ================= */
+const cv=document.getElementById("bg"),ctx=cv.getContext("2d");
 const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+let W,H,dpr;
+const rand=(a,b)=>a+Math.random()*(b-a);
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+
+/* ================= matrix rain (Matrix and Matrix Bold) ================= */
 const GLYPHS=("\uff71\uff72\uff73\uff74\uff75\uff76\uff77\uff78\uff79\uff7a\uff7b\uff7c\uff7d\uff7e\uff7f\uff80\uff81\uff82\uff83\uff84\uff85\uff86\uff87\uff88\uff89\uff8a\uff8b\uff8c\uff8d\uff8e\uff8f\uff90\uff91\uff92\uff93\uff94\uff95\uff96\uff97\uff98\uff99\uff9a\uff9b\uff9c\uff9d"+
   "0123456789:=*+-<>\u00a6|\u2234").split("");
-const FS=19;                      // glyph cell size in CSS px
-const STEP=reduce?95:55;          // ms per rain step (slower if the OS asks for reduced motion)
-let W,H,cols,drops,speeds,last=0;
-const rnd=a=>a[Math.floor(Math.random()*a.length)];
-function resize(){
-  const dpr=Math.min(window.devicePixelRatio||1,2);
-  W=innerWidth;H=innerHeight;
-  cv.width=Math.floor(W*dpr);cv.height=Math.floor(H*dpr);
-  ctx.setTransform(dpr,0,0,dpr,0,0);
-  ctx.fillStyle="#000800";ctx.fillRect(0,0,W,H);
-  cols=Math.ceil(W/FS);
-  drops=Array.from({length:cols},()=>-Math.random()*(H/FS)*1.2);
-  speeds=Array.from({length:cols},()=>.45+Math.random()*.9);
-}
-function rain(t){
-  requestAnimationFrame(rain);
-  if(t-last<STEP)return;last=t;
-  ctx.fillStyle="rgba(0,8,0,.085)";ctx.fillRect(0,0,W,H);   // fades the trails
-  ctx.font=FS+'px "MS Gothic","Noto Sans JP","Hiragino Kaku Gothic Pro",Meiryo,monospace';
-  ctx.textAlign="center";ctx.textBaseline="top";
-  const rows=H/FS;
-  for(let i=0;i<cols;i++){
-    const prev=Math.floor(drops[i]);drops[i]+=speeds[i];const row=Math.floor(drops[i]);
-    if(row!==prev&&row>=0&&row<=rows+1){
-      const x=i*FS+FS/2;
-      if(prev>=0){                                  // turn the old head into ordinary green
-        ctx.fillStyle="#000800";ctx.fillRect(i*FS,prev*FS,FS,FS);
-        ctx.fillStyle="#00d936";ctx.fillText(rnd(GLYPHS),x,prev*FS);
+const rainTheme={
+  FS:19,STEP:reduce?95:55,last:0,cols:0,drops:[],speeds:[],
+  init(){
+    ctx.fillStyle="#000800";ctx.fillRect(0,0,W,H);
+    this.cols=Math.ceil(W/this.FS);
+    this.drops=Array.from({length:this.cols},()=>-Math.random()*(H/this.FS)*1.2);
+    this.speeds=Array.from({length:this.cols},()=>.45+Math.random()*.9);
+  },
+  frame(t){
+    if(t-this.last<this.STEP)return;this.last=t;
+    const FS=this.FS;
+    ctx.fillStyle="rgba(0,8,0,.085)";ctx.fillRect(0,0,W,H);
+    ctx.font=FS+'px "MS Gothic","Noto Sans JP","Hiragino Kaku Gothic Pro",Meiryo,monospace';
+    ctx.textAlign="center";ctx.textBaseline="top";
+    const rows=H/FS,d=this.drops,sp=this.speeds;
+    for(let i=0;i<this.cols;i++){
+      const prev=Math.floor(d[i]);d[i]+=sp[i];const row=Math.floor(d[i]);
+      if(row!==prev&&row>=0&&row<=rows+1){
+        const x=i*FS+FS/2;
+        if(prev>=0){ctx.fillStyle="#000800";ctx.fillRect(i*FS,prev*FS,FS,FS);ctx.fillStyle="#00d936";ctx.fillText(rnd(GLYPHS),x,prev*FS)}
+        ctx.fillStyle="#d8ffe0";ctx.shadowColor="#00ff41";ctx.shadowBlur=8;ctx.fillText(rnd(GLYPHS),x,row*FS);ctx.shadowBlur=0;
       }
-      ctx.fillStyle="#d8ffe0";ctx.shadowColor="#00ff41";ctx.shadowBlur=8;   // bright head
-      ctx.fillText(rnd(GLYPHS),x,row*FS);ctx.shadowBlur=0;
+      if(row>rows&&Math.random()>.972)d[i]=-Math.random()*22;
     }
-    if(row>rows&&Math.random()>.972)drops[i]=-Math.random()*22;
   }
+};
+
+/* ================= steampunk: brass gears that tick with the seconds, steam, embers ================= */
+const steamTheme={
+  gears:[],steam:[],sparks:[],puff:null,vig:null,vents:[],lastT:0,spawn:[],
+  makeGear(r,teeth,P){                         // pre-render one gear (pitch radius r, tooth pitch P, CSS px)
+    const th=P*.38,rb=r-th/2,rt=r+th/2,half=Math.ceil(rt+4),c=document.createElement("canvas");
+    c.width=c.height=half*2*dpr;const g=c.getContext("2d");g.scale(dpr,dpr);g.translate(half,half);
+    const step=Math.PI*2/teeth;g.beginPath();
+    for(let i=0;i<teeth;i++){const a=i*step;
+      [[a,rb],[a+step*.10,rt],[a+step*.40,rt],[a+step*.50,rb],[a+step*.75,rb]].forEach((p,k)=>{
+        const x=Math.cos(p[0])*p[1],y=Math.sin(p[0])*p[1];(i===0&&k===0)?g.moveTo(x,y):g.lineTo(x,y)})}
+    g.closePath();g.fillStyle="rgba(34,20,8,.8)";g.fill();g.lineWidth=2;g.strokeStyle="rgba(214,150,60,.62)";g.stroke();
+    g.lineWidth=1.5;g.strokeStyle="rgba(214,150,60,.42)";
+    g.beginPath();g.arc(0,0,rb*.78,0,7);g.stroke();
+    g.beginPath();g.arc(0,0,rb*.2,0,7);g.fillStyle="rgba(214,150,60,.5)";g.fill();
+    const spokes=teeth>=16?6:5;
+    for(let i=0;i<spokes;i++){const a=i*Math.PI*2/spokes;g.beginPath();g.moveTo(Math.cos(a)*rb*.2,Math.sin(a)*rb*.2);
+      g.lineTo(Math.cos(a)*rb*.78,Math.sin(a)*rb*.78);g.lineWidth=Math.max(2,r*.07);g.stroke()}
+    for(let i=0;i<teeth;i+=Math.ceil(teeth/10)){const a=i*step+step*.25;g.beginPath();
+      g.arc(Math.cos(a)*rb*.9,Math.sin(a)*rb*.9,1.6,0,7);g.fillStyle="rgba(255,200,110,.5)";g.fill()}
+    return {c,half};
+  },
+  init(){
+    const u=Math.min(W,H)/100,P=Math.max(14,u*2.6),T=Math.PI*2;   // same tooth pitch for every gear so they mesh
+    const size=ru=>{const teeth=Math.max(8,Math.round(T*ru*u/P));return {teeth,r:teeth*P/T}};
+    const root=(x,y,ru,dir)=>{const s=size(ru);return {x,y,r:s.r,teeth:s.teeth,dir,off:0,spr:this.makeGear(s.r,s.teeth,P)}};
+    const mesh=(a,phi,ru)=>{const s=size(ru),d=a.r+s.r;
+      return {x:a.x+Math.cos(phi)*d,y:a.y+Math.sin(phi)*d,r:s.r,teeth:s.teeth,dir:-a.dir,
+        off:((phi-a.off)*a.teeth+(phi+Math.PI)*s.teeth)/s.teeth,spr:this.makeGear(s.r,s.teeth,P)}};
+    const A=root(W*.07,H*.9,15,1),B=mesh(A,-Math.PI*.30,9),C=mesh(B,-Math.PI*.62,6);
+    const D=root(W*.93,H*.1,17,-1),E=mesh(D,Math.PI*.78,8.5),F=mesh(E,Math.PI*.95,5.5);
+    A.root=B.root=C.root=A;D.root=E.root=F.root=D;this.gears=[A,B,C,D,E,F];
+    const ps=128,pc=document.createElement("canvas");pc.width=pc.height=ps;const p=pc.getContext("2d");
+    const gr=p.createRadialGradient(ps/2,ps/2,0,ps/2,ps/2,ps/2);
+    gr.addColorStop(0,"rgba(255,225,180,.5)");gr.addColorStop(.45,"rgba(220,170,110,.22)");gr.addColorStop(1,"rgba(200,150,90,0)");
+    p.fillStyle=gr;p.fillRect(0,0,ps,ps);this.puff=pc;
+    const vc=document.createElement("canvas");vc.width=Math.max(1,Math.floor(W*dpr));vc.height=Math.max(1,Math.floor(H*dpr));
+    const v=vc.getContext("2d");v.scale(dpr,dpr);v.fillStyle="#0b0603";v.fillRect(0,0,W,H);
+    const vg=v.createRadialGradient(W/2,H*.55,Math.min(W,H)*.1,W/2,H/2,Math.max(W,H)*.75);
+    vg.addColorStop(0,"rgba(90,48,14,.38)");vg.addColorStop(.6,"rgba(40,20,6,.18)");vg.addColorStop(1,"rgba(0,0,0,.65)");
+    v.fillStyle=vg;v.fillRect(0,0,W,H);this.vig=vc;
+    this.vents=[W*.22,W*.5,W*.78];this.steam=[];this.sparks=[];this.spawn=this.vents.map(()=>rand(0,1.5));this.lastT=0;
+  },
+  frame(t){
+    const dt=this.lastT?Math.min((t-this.lastT)/1000,.1):.016;this.lastT=t;
+    ctx.drawImage(this.vig,0,0,W,H);
+    // one escapement "tick" per second with a little overshoot, 18 degrees on the lead gears
+    const now=Date.now()/1000,sec=Math.floor(now),fr=now-sec;
+    const e=Math.min(fr*5,1),ease=1+2.2*Math.pow(e-1,3)+1.2*Math.pow(e-1,2);
+    const theta=(sec+(reduce?fr:ease))*(Math.PI*2/60)*3;
+    for(const g of this.gears){
+      const a=g.off+g.dir*theta*(g.root.teeth/g.teeth);
+      ctx.save();ctx.translate(g.x,g.y);ctx.rotate(a);ctx.drawImage(g.spr.c,-g.spr.half,-g.spr.half,g.spr.half*2,g.spr.half*2);ctx.restore();
+    }
+    // steam rising from three vents along the bottom edge
+    for(let i=0;i<this.vents.length;i++){this.spawn[i]-=dt;if(this.spawn[i]<=0){this.spawn[i]=rand(.25,.6);
+      this.steam.push({x:this.vents[i]+rand(-8,8),y:H+10,vx:rand(-10,10),vy:-rand(45,85),r:rand(22,40),age:0,life:rand(5,8.5)})}}
+    for(let i=this.steam.length-1;i>=0;i--){const s=this.steam[i];s.age+=dt;if(s.age>s.life){this.steam.splice(i,1);continue}
+      s.x+=(s.vx+Math.sin(s.age*1.3+i)*14)*dt;s.y+=s.vy*dt;s.vy*=.998;const k=s.age/s.life,rad=s.r+k*Math.min(W,H)*.13;
+      ctx.globalAlpha=Math.sin(Math.PI*Math.min(k*1.2,1))*.5;ctx.drawImage(this.puff,s.x-rad,s.y-rad,rad*2,rad*2)}
+    ctx.globalAlpha=1;
+    // glowing embers drifting up
+    if(Math.random()<dt*7)this.sparks.push({x:rand(0,W),y:H+4,vy:-rand(25,70),ph:rand(0,6),life:rand(4,9),age:0,s:rand(.8,2)});
+    ctx.globalCompositeOperation="lighter";
+    for(let i=this.sparks.length-1;i>=0;i--){const s=this.sparks[i];s.age+=dt;if(s.age>s.life||s.y<-6){this.sparks.splice(i,1);continue}
+      s.y+=s.vy*dt;s.x+=Math.sin(s.age*2+s.ph)*18*dt;const k=s.age/s.life,fl=.55+.45*Math.sin(s.age*14+s.ph);
+      ctx.fillStyle=`rgba(255,${150+Math.floor(70*fl)},60,${(1-k)*.8*fl})`;ctx.beginPath();ctx.arc(s.x,s.y,s.s,0,7);ctx.fill()}
+    ctx.globalCompositeOperation="source-over";
+  }
+};
+const RENDER={matrix:rainTheme,bold:rainTheme,steam:steamTheme};
+
+/* ================= theme switching + main loop ================= */
+const bth=document.getElementById("bth"),bthl=document.getElementById("bthl"),metaTheme=document.querySelector('meta[name=theme-color]');
+let cur=null;
+function sizeCanvas(){dpr=Math.min(window.devicePixelRatio||1,2);W=innerWidth;H=innerHeight;
+  cv.width=Math.floor(W*dpr);cv.height=Math.floor(H*dpr);ctx.setTransform(dpr,0,0,dpr,0,0)}
+function setTheme(i,save){
+  themeIx=(i+THEMES.length)%THEMES.length;const t=THEMES[themeIx];
+  document.body.className="t-"+t.id+(document.body.classList.contains("nodate")?" nodate":"")+(document.body.classList.contains("idle")?" idle":"");
+  bthl.textContent=t.name;metaTheme.content=t.bg;
+  if(save)store.set("mc.theme",t.id);
+  cur=RENDER[t.id];sizeCanvas();cur.init();
 }
-addEventListener("resize",resize);resize();requestAnimationFrame(rain);
+bth.onclick=()=>setTheme(themeIx+1,true);
+addEventListener("resize",()=>{sizeCanvas();cur.init()});
+function loop(t){requestAnimationFrame(loop);tick();cur.frame(t)}
+setTheme(themeIx,false);requestAnimationFrame(loop);
+setInterval(tick,500);      // keeps the tab title right when the tab is in the background
 
-/* ---------- clock loop (cheap: only touches the DOM when the second changes) ---------- */
-(function loop(){tick();requestAnimationFrame(loop)})();
-// keep ticking in a background tab too, so the tab title stays right
-setInterval(tick,500);
-
-/* ---------- fullscreen ---------- */
+/* ================= fullscreen ================= */
 const bfs=document.getElementById("bfs"),bfsl=document.getElementById("bfsl");
 const root=document.documentElement;
 const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement;
@@ -182,10 +276,10 @@ document.addEventListener("dblclick",e=>{if(!e.target.closest("button,a"))toggle
 document.addEventListener("keydown",e=>{
   if(e.ctrlKey||e.metaKey||e.altKey)return;
   const k=e.key.toLowerCase();
-  if(k==="f")toggleFS();else if(k==="t")b24.click();else if(k==="d")bdate.click();
+  if(k==="f")toggleFS();else if(k==="t")b24.click();else if(k==="d")bdate.click();else if(k==="m")bth.click();
 });
 
-/* ---------- controls fade out when idle, return on movement ---------- */
+/* ================= controls fade when idle ================= */
 const ctl=document.getElementById("ctl"),hint=document.getElementById("hint");let idleT;
 function kick(){
   ctl.classList.remove("hide");hint.classList.remove("hide");document.body.classList.remove("idle");
@@ -193,10 +287,9 @@ function kick(){
   idleT=setTimeout(()=>{ctl.classList.add("hide");hint.classList.add("hide");document.body.classList.add("idle")},3500);
 }
 ["mousemove","mousedown","touchstart","keydown"].forEach(ev=>addEventListener(ev,kick,{passive:true}));
-ctl.addEventListener("focusin",kick);
-kick();
+ctl.addEventListener("focusin",kick);kick();
 
-/* ---------- keep the screen awake while the clock is showing (where supported) ---------- */
+/* ================= keep the screen awake (where supported) ================= */
 let lock=null;
 async function wake(){
   try{if("wakeLock" in navigator&&document.visibilityState==="visible"&&!lock){
