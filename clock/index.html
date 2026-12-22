@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#000800">
+<title>Matrix Clock | The Scientifiction Institute</title>
+<style>
+@font-face{font-family:"Orbitron";font-weight:700;font-display:swap;src:url(orbitron-700.woff2) format("woff2")}
+:root{--g:#00ff41;--gd:#00b82e;--bg:#000800}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--g);overflow:hidden;
+  font:14px/1.4 "Orbitron",ui-monospace,Menlo,Consolas,monospace}
+#rain{position:fixed;inset:0;width:100%;height:100%;display:block}
+/* soft dark pool behind the clock so the digits stay readable over the rain */
+#veil{position:fixed;inset:0;pointer-events:none;
+  background:radial-gradient(ellipse 62% 34% at 50% 50%,rgba(0,8,0,.78),rgba(0,8,0,.35) 60%,transparent 100%)}
+#stage{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2.2vh;pointer-events:none}
+#time{display:flex;align-items:baseline;justify-content:center;font-weight:700;line-height:1;
+  font-size:min(14.2vw,40vh);color:var(--g);
+  text-shadow:0 0 .06em var(--g),0 0 .22em rgba(0,255,65,.65),0 0 .6em rgba(0,255,65,.35)}
+#time .d{display:inline-block;width:.8em;text-align:center}
+#time .c{display:inline-block;width:.34em;text-align:center;transition:opacity .15s}
+#time .c.off{opacity:.12}
+#ampm{font-size:.2em;margin-left:.4em;align-self:flex-end;opacity:.85;letter-spacing:.05em}
+#date{font-weight:700;letter-spacing:.32em;text-transform:uppercase;font-size:min(2.6vw,5.2vh);color:var(--gd);
+  text-shadow:0 0 .5em rgba(0,255,65,.45);white-space:nowrap}
+body.nodate #date{display:none}
+/* controls */
+#ctl{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:space-between;align-items:flex-end;
+  padding:18px 20px;transition:opacity .4s;gap:12px;flex-wrap:wrap}
+#ctl.hide{opacity:0;pointer-events:none}
+body.idle{cursor:none}
+.btns{display:flex;gap:10px;flex-wrap:wrap}
+button,.back{font:700 12px/1 "Orbitron",ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--g);background:rgba(0,16,0,.72);border:1px solid rgba(0,255,65,.55);padding:11px 14px;cursor:pointer;
+  text-decoration:none;display:inline-flex;align-items:center;gap:8px;border-radius:2px;
+  backdrop-filter:blur(2px)}
+button:hover,.back:hover,button:focus-visible,.back:focus-visible{background:rgba(0,255,65,.16);box-shadow:0 0 12px rgba(0,255,65,.45);outline:none}
+button[aria-pressed=true]{background:rgba(0,255,65,.2)}
+.back{border-color:rgba(0,255,65,.3);color:var(--gd)}
+svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#hint{position:fixed;top:14px;left:0;right:0;text-align:center;color:var(--gd);font-size:11px;letter-spacing:.2em;
+  text-transform:uppercase;opacity:.8;transition:opacity .4s;pointer-events:none}
+#hint.hide{opacity:0}
+@media (max-width:640px){#ctl{padding:12px}button,.back{padding:10px 11px;font-size:11px}}
+@media (prefers-reduced-motion:reduce){#time .c{transition:none}}
+</style>
+</head>
+<body>
+<canvas id="rain" aria-hidden="true"></canvas>
+<div id="veil" aria-hidden="true"></div>
+<div id="stage">
+  <div id="time" role="timer" aria-label="Current time"></div>
+  <div id="date"></div>
+</div>
+<div id="hint">F fullscreen &middot; T 12/24h &middot; D date &middot; double-click to toggle fullscreen</div>
+<div id="ctl">
+  <a class="back" href="../" title="Back to The Scientifiction Institute">&larr; Institute</a>
+  <div class="btns">
+    <button id="b24" type="button" aria-pressed="true" title="Toggle 12/24 hour (T)">24h</button>
+    <button id="bdate" type="button" aria-pressed="true" title="Show or hide the date (D)">Date</button>
+    <button id="bfs" type="button" title="Fullscreen (F)">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+      <span id="bfsl">Fullscreen</span>
+    </button>
+  </div>
+</div>
+
+<script>
+(()=>{
+"use strict";
+/* ---------- tiny safe storage (can throw in some contexts) ---------- */
+const store={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:v}catch(e){return d}},
+             set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+
+/* ---------- state ---------- */
+let h24=store.get("mc.h24","1")==="1";
+let showDate=store.get("mc.date","1")==="1";
+
+/* ---------- clock ---------- */
+const timeEl=document.getElementById("time"),dateEl=document.getElementById("date");
+const b24=document.getElementById("b24"),bdate=document.getElementById("bdate");
+const DAYS=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+const MONTHS=["January","February","March","April","May","June","July","August","September","October","November","December"];
+// build fixed-width cells once so the digits never jitter
+const cells=[];
+const layout="dd:dd:dd";
+for(const ch of layout){const s=document.createElement("span");s.className=ch===":"?"c":"d";s.textContent=ch===":"?":":"0";timeEl.appendChild(s);cells.push(s)}
+const ampm=document.createElement("span");ampm.id="ampm";timeEl.appendChild(ampm);
+const pad=n=>String(n).padStart(2,"0");
+let lastSec=-1;
+function tick(){
+  const now=new Date(),sec=now.getSeconds();
+  if(sec===lastSec)return;lastSec=sec;
+  let H=now.getHours();const M=now.getMinutes();let suffix="";
+  if(!h24){suffix=H>=12?"PM":"AM";H=H%12||12}
+  const str=pad(H)+":"+pad(M)+":"+pad(sec);
+  for(let i=0;i<cells.length;i++){
+    const c=cells[i];
+    if(c.className.indexOf("c")===0){c.classList.toggle("off",sec%2===1)}   // blinking colons
+    else if(c.textContent!==str[i])c.textContent=str[i];
+  }
+  ampm.textContent=suffix;
+  dateEl.textContent=DAYS[now.getDay()]+" \u00b7 "+MONTHS[now.getMonth()]+" "+now.getDate()+", "+now.getFullYear();
+  document.title=str+(suffix?" "+suffix:"")+" | Matrix Clock";
+}
+function applyPrefs(){
+  b24.textContent=h24?"24h":"12h";b24.setAttribute("aria-pressed",h24);
+  bdate.setAttribute("aria-pressed",showDate);
+  document.body.classList.toggle("nodate",!showDate);
+  lastSec=-1;tick();
+}
+b24.onclick=()=>{h24=!h24;store.set("mc.h24",h24?"1":"0");applyPrefs()};
+bdate.onclick=()=>{showDate=!showDate;store.set("mc.date",showDate?"1":"0");applyPrefs()};
+
+/* ---------- matrix rain ---------- */
+const cv=document.getElementById("rain"),ctx=cv.getContext("2d");
+const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const GLYPHS=("\uff71\uff72\uff73\uff74\uff75\uff76\uff77\uff78\uff79\uff7a\uff7b\uff7c\uff7d\uff7e\uff7f\uff80\uff81\uff82\uff83\uff84\uff85\uff86\uff87\uff88\uff89\uff8a\uff8b\uff8c\uff8d\uff8e\uff8f\uff90\uff91\uff92\uff93\uff94\uff95\uff96\uff97\uff98\uff99\uff9a\uff9b\uff9c\uff9d"+
+  "0123456789:=*+-<>\u00a6|\u2234").split("");
+const FS=19;                      // glyph cell size in CSS px
+const STEP=reduce?95:55;          // ms per rain step (slower if the OS asks for reduced motion)
+let W,H,cols,drops,speeds,last=0;
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+function resize(){
+  const dpr=Math.min(window.devicePixelRatio||1,2);
+  W=innerWidth;H=innerHeight;
+  cv.width=Math.floor(W*dpr);cv.height=Math.floor(H*dpr);
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.fillStyle="#000800";ctx.fillRect(0,0,W,H);
+  cols=Math.ceil(W/FS);
+  drops=Array.from({length:cols},()=>-Math.random()*(H/FS)*1.2);
+  speeds=Array.from({length:cols},()=>.45+Math.random()*.9);
+}
+function rain(t){
+  requestAnimationFrame(rain);
+  if(t-last<STEP)return;last=t;
+  ctx.fillStyle="rgba(0,8,0,.085)";ctx.fillRect(0,0,W,H);   // fades the trails
+  ctx.font=FS+'px "MS Gothic","Noto Sans JP","Hiragino Kaku Gothic Pro",Meiryo,monospace';
+  ctx.textAlign="center";ctx.textBaseline="top";
+  const rows=H/FS;
+  for(let i=0;i<cols;i++){
+    const prev=Math.floor(drops[i]);drops[i]+=speeds[i];const row=Math.floor(drops[i]);
+    if(row!==prev&&row>=0&&row<=rows+1){
+      const x=i*FS+FS/2;
+      if(prev>=0){                                  // turn the old head into ordinary green
+        ctx.fillStyle="#000800";ctx.fillRect(i*FS,prev*FS,FS,FS);
+        ctx.fillStyle="#00d936";ctx.fillText(rnd(GLYPHS),x,prev*FS);
+      }
+      ctx.fillStyle="#d8ffe0";ctx.shadowColor="#00ff41";ctx.shadowBlur=8;   // bright head
+      ctx.fillText(rnd(GLYPHS),x,row*FS);ctx.shadowBlur=0;
+    }
+    if(row>rows&&Math.random()>.972)drops[i]=-Math.random()*22;
+  }
+}
+addEventListener("resize",resize);resize();requestAnimationFrame(rain);
+
+/* ---------- clock loop (cheap: only touches the DOM when the second changes) ---------- */
+(function loop(){tick();requestAnimationFrame(loop)})();
+// keep ticking in a background tab too, so the tab title stays right
+setInterval(tick,500);
+
+/* ---------- fullscreen ---------- */
+const bfs=document.getElementById("bfs"),bfsl=document.getElementById("bfsl");
+const root=document.documentElement;
+const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement;
+const canFS=!!(root.requestFullscreen||root.webkitRequestFullscreen);
+if(!canFS)bfs.style.display="none";
+function toggleFS(){
+  if(!canFS)return;
+  try{
+    if(fsEl()){(document.exitFullscreen||document.webkitExitFullscreen).call(document)}
+    else{const p=(root.requestFullscreen||root.webkitRequestFullscreen).call(root);if(p&&p.catch)p.catch(()=>{})}
+  }catch(e){}
+}
+function fsChanged(){bfsl.textContent=fsEl()?"Exit":"Fullscreen";wake();kick()}
+bfs.onclick=toggleFS;
+document.addEventListener("fullscreenchange",fsChanged);document.addEventListener("webkitfullscreenchange",fsChanged);
+document.addEventListener("dblclick",e=>{if(!e.target.closest("button,a"))toggleFS()});
+document.addEventListener("keydown",e=>{
+  if(e.ctrlKey||e.metaKey||e.altKey)return;
+  const k=e.key.toLowerCase();
+  if(k==="f")toggleFS();else if(k==="t")b24.click();else if(k==="d")bdate.click();
+});
+
+/* ---------- controls fade out when idle, return on movement ---------- */
+const ctl=document.getElementById("ctl"),hint=document.getElementById("hint");let idleT;
+function kick(){
+  ctl.classList.remove("hide");hint.classList.remove("hide");document.body.classList.remove("idle");
+  clearTimeout(idleT);
+  idleT=setTimeout(()=>{ctl.classList.add("hide");hint.classList.add("hide");document.body.classList.add("idle")},3500);
+}
+["mousemove","mousedown","touchstart","keydown"].forEach(ev=>addEventListener(ev,kick,{passive:true}));
+ctl.addEventListener("focusin",kick);
+kick();
+
+/* ---------- keep the screen awake while the clock is showing (where supported) ---------- */
+let lock=null;
+async function wake(){
+  try{if("wakeLock" in navigator&&document.visibilityState==="visible"&&!lock){
+    lock=await navigator.wakeLock.request("screen");lock.addEventListener("release",()=>{lock=null})}}catch(e){lock=null}
+}
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"){wake();lastSec=-1;tick()}});
+wake();addEventListener("click",wake,{once:true});
+
+applyPrefs();
+})();
+</script>
+</body>
+</html>
