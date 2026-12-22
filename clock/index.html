@@ -6,25 +6,26 @@
 <meta name="theme-color" content="#000800">
 <title>Matrix Clock | The Scientifiction Institute</title>
 <style>
-@font-face{font-family:"Orbitron";font-weight:700;font-display:swap;src:url(orbitron-700.woff2) format("woff2")}
-:root{--g:#00ff41;--gd:#00b82e;--bg:#000800}
+@font-face{font-family:"Oxanium";font-weight:300;font-display:swap;src:url(oxanium-300.woff2) format("woff2")}
+@font-face{font-family:"Oxanium";font-weight:500;font-display:swap;src:url(oxanium-500.woff2) format("woff2")}
+:root{--g:#22c24a;--gd:#178a35;--bg:#000800}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--g);overflow:hidden;
-  font:14px/1.4 "Orbitron",ui-monospace,Menlo,Consolas,monospace}
+  font:14px/1.4 "Oxanium",ui-monospace,Menlo,Consolas,monospace}
 #rain{position:fixed;inset:0;width:100%;height:100%;display:block}
 /* soft dark pool behind the clock so the digits stay readable over the rain */
 #veil{position:fixed;inset:0;pointer-events:none;
   background:radial-gradient(ellipse 62% 34% at 50% 50%,rgba(0,8,0,.78),rgba(0,8,0,.35) 60%,transparent 100%)}
 #stage{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2.2vh;pointer-events:none}
-#time{display:flex;align-items:baseline;justify-content:center;font-weight:700;line-height:1;
-  font-size:min(14.2vw,40vh);color:var(--g);
-  text-shadow:0 0 .06em var(--g),0 0 .22em rgba(0,255,65,.65),0 0 .6em rgba(0,255,65,.35)}
-#time .d{display:inline-block;width:.8em;text-align:center}
-#time .c{display:inline-block;width:.34em;text-align:center;transition:opacity .15s}
+#time{display:flex;align-items:baseline;justify-content:center;font-weight:300;line-height:1;
+  font-size:min(11vw,30vh);color:var(--g);
+  text-shadow:0 0 .05em rgba(34,194,74,.55),0 0 .3em rgba(0,255,65,.25)}
+#time .d{display:inline-block;width:.64em;text-align:center}
+#time .c{display:inline-block;width:.3em;text-align:center;transition:opacity .15s}
 #time .c.off{opacity:.12}
 #ampm{font-size:.2em;margin-left:.4em;align-self:flex-end;opacity:.85;letter-spacing:.05em}
-#date{font-weight:700;letter-spacing:.32em;text-transform:uppercase;font-size:min(2.6vw,5.2vh);color:var(--gd);
-  text-shadow:0 0 .5em rgba(0,255,65,.45);white-space:nowrap}
+#date{font-weight:500;letter-spacing:.3em;text-transform:uppercase;font-size:min(1.9vw,3.8vh);color:var(--gd);
+  text-shadow:0 0 .5em rgba(0,255,65,.2);white-space:nowrap}
 body.nodate #date{display:none}
 /* controls */
 #ctl{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:space-between;align-items:flex-end;
@@ -32,7 +33,7 @@ body.nodate #date{display:none}
 #ctl.hide{opacity:0;pointer-events:none}
 body.idle{cursor:none}
 .btns{display:flex;gap:10px;flex-wrap:wrap}
-button,.back{font:700 12px/1 "Orbitron",ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;
+button,.back{font:500 12px/1 "Oxanium",ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;
   color:var(--g);background:rgba(0,16,0,.72);border:1px solid rgba(0,255,65,.55);padding:11px 14px;cursor:pointer;
   text-decoration:none;display:inline-flex;align-items:center;gap:8px;border-radius:2px;
   backdrop-filter:blur(2px)}
