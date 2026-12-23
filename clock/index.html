@@ -9,6 +9,7 @@
 @font-face{font-family:"Oxanium";font-weight:300;font-display:swap;src:url(oxanium-300.woff2) format("woff2")}
 @font-face{font-family:"Oxanium";font-weight:500;font-display:swap;src:url(oxanium-500.woff2) format("woff2")}
 @font-face{font-family:"Orbitron";font-weight:700;font-display:swap;src:url(orbitron-700.woff2) format("woff2")}
+@font-face{font-family:"Press Start 2P";font-weight:400;font-display:swap;src:url(pressstart2p-400.woff2) format("woff2")}
 @font-face{font-family:"Cinzel";font-weight:600;font-display:swap;src:url(cinzel-600.woff2) format("woff2")}
 @font-face{font-family:"Cinzel";font-weight:700;font-display:swap;src:url(cinzel-700.woff2) format("woff2")}
 
@@ -22,6 +23,19 @@ body.t-bold{--ff:"Orbitron",ui-monospace,Menlo,Consolas,monospace;--g:#00ff41;--
 body.t-steam{--ff:"Cinzel",Georgia,"Times New Roman",serif;--bg:#0b0603;--g:#ffb347;--gd:#b07a34;--gl:rgba(255,150,40,.28);
   --tw:600;--ts:min(10.5vw,28vh);--dw:.68em;--cw:.3em;--dwt:600;--dls:.34em;--ds:min(1.9vw,3.8vh);
   --glow:0 0 .04em rgba(255,200,110,.7),0 0 .28em var(--gl),0 0 .7em rgba(255,110,20,.18);--veil:11,6,3}
+body.t-arcade{--ff:"Press Start 2P",ui-monospace,Menlo,Consolas,monospace;--bg:#06041a;--g:#5ff3ff;--gd:#ff4fd8;--gl:rgba(95,243,255,.4);
+  --tw:400;--ts:min(10vw,22vh);--dw:1em;--cw:.62em;--dwt:400;--dls:.18em;--ds:min(1.7vw,3.2vh);
+  --glow:.035em 0 0 rgba(255,79,216,.85),-.035em 0 0 rgba(95,243,255,.55),0 0 .35em rgba(95,243,255,.55),0 0 .9em rgba(120,80,255,.35);--veil:6,4,24}
+body.t-arcade #time{line-height:1.1}
+body.t-arcade #date{text-shadow:0 0 .6em rgba(255,79,216,.55);letter-spacing:.14em}
+body.t-arcade button,body.t-arcade .back{font-size:10px;letter-spacing:.08em;border-radius:0}
+body.t-arcade #hint{font-size:9px;letter-spacing:.12em}
+/* CRT: scanlines and a soft vignette over everything */
+body.t-arcade::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:5;
+  background:repeating-linear-gradient(0deg,rgba(0,0,0,.26) 0 1px,transparent 1px 3px),
+             radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.55) 100%)}
+@media (prefers-reduced-motion:no-preference){body.t-arcade #time{animation:crtflick 7s steps(1) infinite}}
+@keyframes crtflick{0%,93%,100%{opacity:1}94%{opacity:.93}95%{opacity:1}97%{opacity:.95}}
 
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--g);overflow:hidden;font:14px/1.4 var(--ff)}
@@ -91,7 +105,7 @@ svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2;stroke-l
 "use strict";
 const store={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:v}catch(e){return d}},
              set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
-const THEMES=[{id:"matrix",name:"Matrix",bg:"#000800"},{id:"bold",name:"Matrix Bold",bg:"#000800"},{id:"steam",name:"Steampunk",bg:"#0b0603"}];
+const THEMES=[{id:"matrix",name:"Matrix",bg:"#000800"},{id:"bold",name:"Matrix Bold",bg:"#000800"},{id:"steam",name:"Steampunk",bg:"#0b0603"},{id:"arcade",name:"Arcade",bg:"#06041a"}];
 let themeIx=Math.max(0,THEMES.findIndex(t=>t.id===store.get("mc.theme","matrix")));
 let h24=store.get("mc.h24","1")==="1";
 let showDate=store.get("mc.date","1")==="1";
@@ -236,7 +250,100 @@ const steamTheme={
     ctx.globalCompositeOperation="source-over";
   }
 };
-const RENDER={matrix:rainTheme,bold:rainTheme,steam:steamTheme};
+
+/* ================= arcade: original pixel critters march on each tick, a cannon shoots them down, CRT scanlines ================= */
+const arcadeTheme={
+  px:3,stars:[],bugs:[],boom:[],bombs:[],spr:null,shipSpr:null,cols:8,rows:3,cw:0,ch:0,ox:0,oy:0,baseY:0,dir:1,step:0,anim:0,
+  lastSec:-1,score:0,hi:0,wave:1,msg:"",msgT:0,ship:{x:0,tx:0,y:0},bullet:null,nextShot:0,nextBomb:0,lastT:0,fire:0,
+  ART:[
+    [[".#####...".slice(0,9),".#######.","##.###.##","#########","#########",".#.#.#.#.","#.#...#.#"],
+     [".#####...".slice(0,9),".#######.","##.###.##","#########","#########","#.#.#.#.#",".#.....#."]],
+    [["#.......#","##.....##",".#######.","##.###.##","#########",".#.....#.","##.....##"],
+     [".#.....#.",".#.....#.",".#######.","##.###.##","#########","#.#...#.#","#.......#"]],
+    [[".#######.","#########","#..###..#","#########",".##.#.##.","..#...#..",".#.....#."],
+     [".#######.","#########","#..###..#","#########",".##.#.##.",".#.....#.","#.......#"]]
+  ],
+  SHIP:["....#....","...###...","...###...",".#######.","#########","#########"],
+  COLORS:["#ff4fd8","#5ff3ff","#ffe14d"],
+  bake(rows,color){const px=this.px,c=document.createElement("canvas");c.width=rows[0].length*px;c.height=rows.length*px;
+    const g=c.getContext("2d");g.fillStyle=color;
+    for(let y=0;y<rows.length;y++)for(let x=0;x<rows[y].length;x++)if(rows[y][x]==="#")g.fillRect(x*px,y*px,px,px);return c},
+  newWave(){
+    const small=W<560;this.cols=small?5:8;this.rows=3;
+    const px=this.px;this.cw=13*px;this.ch=10*px;
+    this.bugs=[];for(let r=0;r<this.rows;r++)for(let c=0;c<this.cols;c++)this.bugs.push({r,c,alive:true});
+    const fw=this.cols*this.cw;this.ox=Math.round((W-fw)/2);this.dir=1;this.baseY=Math.round(H*.1+70);this.oy=this.baseY;
+    this.bullet=null;this.bombs=[];this.nextShot=performance.now()+1500;
+  },
+  init(){
+    const px=this.px=Math.max(3,Math.round(Math.min(W,H)/170));
+    this.spr=this.ART.map((fr,i)=>fr.map(rows=>this.bake(rows,this.COLORS[i])));
+    this.shipSpr=this.bake(this.SHIP,"#7dff6a");
+    this.stars=Array.from({length:Math.round(W*H/9000)},()=>({x:Math.random()*W,y:Math.random()*H,v:6+Math.random()*26,p:Math.random()*6,s:Math.random()<.2?2:1}));
+    this.ship.y=H-Math.max(96,H*.12);this.ship.x=this.ship.tx=W/2;this.boom=[];this.msg="";this.lastT=0;
+    this.hi=+store.get("mc.hi","0")||0;this.lastSec=-1;this.newWave();
+    try{document.fonts&&document.fonts.load('12px "Press Start 2P"')}catch(e){}
+  },
+  alive(){return this.bugs.filter(b=>b.alive)},
+  pos(b){return {x:this.ox+b.c*this.cw+(this.cw-9*this.px)/2,y:this.oy+b.r*this.ch}},
+  explode(x,y,color){for(let i=0;i<14;i++){const a=Math.random()*6.283,v=40+Math.random()*120;
+    this.boom.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:.5+Math.random()*.3,age:0,c:color})}},
+  frame(t){
+    const px=this.px,dt=this.lastT?Math.min((t-this.lastT)/1000,.1):.016;this.lastT=t;
+    ctx.imageSmoothingEnabled=false;
+    ctx.fillStyle="#06041a";ctx.fillRect(0,0,W,H);
+    // stars
+    for(const s of this.stars){if(!reduce){s.y+=s.v*dt;if(s.y>H){s.y=0;s.x=Math.random()*W}}
+      ctx.fillStyle=`rgba(200,210,255,${.35+.4*Math.sin(t/700+s.p)})`;ctx.fillRect(Math.round(s.x),Math.round(s.y),s.s,s.s)}
+    // one march step per clock second
+    const sec=Math.floor(Date.now()/1000);
+    if(sec!==this.lastSec){this.lastSec=sec;this.anim^=1;const al=this.alive();
+      if(al.length){let minC=99,maxC=-1;for(const b of al){if(b.c<minC)minC=b.c;if(b.c>maxC)maxC=b.c}
+        const left=this.ox+minC*this.cw+(this.cw-9*px)/2,right=this.ox+maxC*this.cw+(this.cw-9*px)/2+9*px,stp=px*4;
+        if((this.dir>0&&right+stp>W-px*8)||(this.dir<0&&left-stp<px*8)){this.dir*=-1;this.oy+=px*7;
+          if(this.oy>H*.42)this.oy=this.baseY}
+        else this.ox+=this.dir*stp}
+      if(this.msg&&this.msgT<=0)this.msg=""}
+    if(this.msgT>0)this.msgT-=dt;
+    // wave cleared -> next wave
+    if(!this.alive().length&&this.msgT<=0){if(this.msg==="WAVE CLEARED"){this.msg="";this.wave++;this.newWave()}else{this.msg="WAVE CLEARED";this.msgT=2.8}}
+    // draw critters
+    for(const b of this.bugs){if(!b.alive)continue;const p=this.pos(b);ctx.drawImage(this.spr[b.r][this.anim],Math.round(p.x),Math.round(p.y))}
+    // cannon: slide under a target column, then fire
+    const sh=this.ship,al=this.alive(),now=performance.now();
+    if(al.length&&!this.bullet&&now>this.nextShot&&Math.abs(sh.x-sh.tx)<px){
+      this.bullet={x:sh.x,y:sh.y-px};this.nextShot=now+2200+Math.random()*2600;this.fire=.12}
+    if(al.length&&!this.bullet&&Math.abs(sh.x-sh.tx)<px&&now>this.nextShot-1900){const tgt=al[Math.floor(Math.random()*al.length)];sh.tx=this.pos(tgt).x+4.5*px}
+    const mv=Math.min(Math.abs(sh.tx-sh.x),W*.35*dt);sh.x+=Math.sign(sh.tx-sh.x)*mv;
+    if(!al.length){sh.tx=W/2}
+    ctx.drawImage(this.shipSpr,Math.round(sh.x-4.5*px),Math.round(sh.y));
+    ctx.fillStyle="rgba(125,255,106,.45)";ctx.fillRect(px*4,Math.round(sh.y+7*px),W-px*8,px);   // ground line
+    // bullet
+    if(this.bullet){const b=this.bullet;b.y-=W*.0+620*dt;ctx.fillStyle="#fffbe0";ctx.fillRect(Math.round(b.x-px/2),Math.round(b.y),px,px*4);
+      let hit=null;for(const g of al){const p=this.pos(g);if(b.x>=p.x&&b.x<=p.x+9*px&&b.y<=p.y+7*px&&b.y>=p.y-px*2){hit=g;break}}
+      if(hit){const p=this.pos(hit);hit.alive=false;this.score+=[30,20,10][hit.r];if(this.score>this.hi){this.hi=this.score;store.set("mc.hi",String(this.hi))}
+        this.explode(p.x+4.5*px,p.y+3.5*px,this.COLORS[hit.r]);this.bullet=null}
+      else if(b.y<-20)this.bullet=null}
+    // bombs from the lowest critter in a random column
+    if(al.length&&now>this.nextBomb){this.nextBomb=now+1800+Math.random()*2200;const col=al[Math.floor(Math.random()*al.length)].c;
+      let low=null;for(const g of al)if(g.c===col&&(!low||g.r>low.r))low=g;const p=this.pos(low);this.bombs.push({x:p.x+4.5*px,y:p.y+8*px,ph:0})}
+    for(let i=this.bombs.length-1;i>=0;i--){const m=this.bombs[i];m.y+=230*dt;m.ph+=dt*12;
+      if(m.y>=sh.y+7*px){this.explode(m.x,sh.y+7*px,"#ffe14d");this.bombs.splice(i,1);continue}
+      ctx.fillStyle="#ffe14d";const z=Math.floor(m.ph)%2?px:-px;ctx.fillRect(Math.round(m.x+z/2),Math.round(m.y),px,px*2);ctx.fillRect(Math.round(m.x-z/2),Math.round(m.y+px*2),px,px*2)}
+    // explosion bits
+    for(let i=this.boom.length-1;i>=0;i--){const e=this.boom[i];e.age+=dt;if(e.age>e.life){this.boom.splice(i,1);continue}
+      e.x+=e.vx*dt;e.y+=e.vy*dt;e.vy+=160*dt;ctx.globalAlpha=1-e.age/e.life;ctx.fillStyle=e.c;ctx.fillRect(Math.round(e.x),Math.round(e.y),px,px)}
+    ctx.globalAlpha=1;
+    // HUD
+    const hs=Math.max(9,px*3.4);ctx.font=hs+'px "Press Start 2P",monospace';ctx.textBaseline="top";
+    const hy=44,sc=n=>String(n).padStart(6,"0");
+    ctx.textAlign="left";ctx.fillStyle="#5ff3ff";ctx.fillText("1UP",px*6,hy);ctx.fillStyle="#ffffff";ctx.fillText(sc(this.score),px*6,hy+hs*1.7);
+    ctx.textAlign="center";ctx.fillStyle="#ff4d4d";ctx.fillText("HI-SCORE",W/2,hy);ctx.fillStyle="#ffffff";ctx.fillText(sc(this.hi),W/2,hy+hs*1.7);
+    ctx.textAlign="right";ctx.fillStyle="#ff4fd8";ctx.fillText("WAVE",W-px*6,hy);ctx.fillStyle="#ffffff";ctx.fillText(String(this.wave).padStart(2,"0"),W-px*6,hy+hs*1.7);
+    if(this.msg){ctx.textAlign="center";ctx.fillStyle=Math.floor(t/300)%2?"#ffe14d":"#ff4fd8";ctx.font=hs*1.6+'px "Press Start 2P",monospace';ctx.fillText(this.msg,W/2,H*.3)}
+  }
+};
+const RENDER={matrix:rainTheme,bold:rainTheme,steam:steamTheme,arcade:arcadeTheme};
 
 /* ================= theme switching + main loop ================= */
 const bth=document.getElementById("bth"),bthl=document.getElementById("bthl"),metaTheme=document.querySelector('meta[name=theme-color]');
