@@ -26,6 +26,10 @@ body.t-steam{--ff:"Cinzel",Georgia,"Times New Roman",serif;--bg:#0b0603;--g:#ffb
 body.t-arcade{--ff:"Press Start 2P",ui-monospace,Menlo,Consolas,monospace;--bg:#06041a;--g:#5ff3ff;--gd:#ff4fd8;--gl:rgba(95,243,255,.4);
   --tw:400;--ts:min(10vw,22vh);--dw:1em;--cw:.62em;--dwt:400;--dls:.18em;--ds:min(1.7vw,3.2vh);
   --glow:.035em 0 0 rgba(255,79,216,.85),-.035em 0 0 rgba(95,243,255,.55),0 0 .35em rgba(95,243,255,.55),0 0 .9em rgba(120,80,255,.35);--veil:6,4,24}
+body.t-odyssey{--ff:"Oxanium",ui-monospace,Menlo,Consolas,monospace;--bg:#02030a;--g:#e9f1ff;--gd:#8fc8ff;--gl:rgba(150,200,255,.3);
+  --tw:300;--ts:min(10.4vw,27vh);--dw:.66em;--cw:.3em;--dwt:500;--dls:.46em;--ds:min(1.5vw,3vh);
+  --glow:0 0 .04em rgba(233,241,255,.5),0 0 .35em rgba(150,200,255,.28);--veil:2,3,10}
+body.t-odyssey #date{text-shadow:0 0 .6em rgba(143,200,255,.35)}
 body.t-arcade #time{line-height:1.1}
 body.t-arcade #date{text-shadow:0 0 .6em rgba(255,79,216,.55);letter-spacing:.14em}
 body.t-arcade button,body.t-arcade .back{font-size:10px;letter-spacing:.08em;border-radius:0}
@@ -105,7 +109,7 @@ svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2;stroke-l
 "use strict";
 const store={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:v}catch(e){return d}},
              set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
-const THEMES=[{id:"matrix",name:"Matrix",bg:"#000800"},{id:"bold",name:"Matrix Bold",bg:"#000800"},{id:"steam",name:"Steampunk",bg:"#0b0603"},{id:"arcade",name:"Arcade",bg:"#06041a"}];
+const THEMES=[{id:"matrix",name:"Matrix",bg:"#000800"},{id:"bold",name:"Matrix Bold",bg:"#000800"},{id:"steam",name:"Steampunk",bg:"#0b0603"},{id:"arcade",name:"Arcade",bg:"#06041a"},{id:"odyssey",name:"Odyssey",bg:"#02030a"}];
 let themeIx=Math.max(0,THEMES.findIndex(t=>t.id===store.get("mc.theme","matrix")));
 let h24=store.get("mc.h24","1")==="1";
 let showDate=store.get("mc.date","1")==="1";
@@ -343,7 +347,85 @@ const arcadeTheme={
     if(this.msg){ctx.textAlign="center";ctx.fillStyle=Math.floor(t/300)%2?"#ffe14d":"#ff4fd8";ctx.font=hs*1.6+'px "Press Start 2P",monospace';ctx.fillText(this.msg,W/2,H*.3)}
   }
 };
-const RENDER={matrix:rainTheme,bold:rainTheme,steam:steamTheme,arcade:arcadeTheme};
+/* ================= odyssey: a monolith, a moon and a sun that line up at the top of every hour; a slow spinning station ================= */
+const odysseyTheme={
+  stars:[],streak:null,nextStreak:0,lastT:0,
+  init(){
+    this.stars=Array.from({length:Math.round(W*H/5200)},()=>({x:Math.random()*W,y:Math.random()*H,r:.35+Math.random()*.9,p:Math.random()*6.283,s:.3+Math.random()*.9}));
+    this.streak=null;this.nextStreak=performance.now()+rand(20000,70000);this.lastT=0;
+    try{document.fonts&&document.fonts.load('500 12px "Oxanium"')}catch(e){}
+  },
+  frame(t){
+    const dt=this.lastT?Math.min((t-this.lastT)/1000,.1):.016;this.lastT=t;
+    const now=Date.now(),d=new Date(now);
+    const sih=d.getMinutes()*60+d.getSeconds()+(now%1000)/1000;     // seconds into this hour
+    const u=sih/3600,k=(((u+.5)%1)-.5)*2;                             // k is 0 exactly on the hour, drifts to +-1 and wraps off screen
+    const near=Math.max(0,1-Math.min(sih,3600-sih)/45);                // 1 on the hour, fades out over 45 seconds either side
+    ctx.fillStyle="#02030a";ctx.fillRect(0,0,W,H);
+    // monolith: a 1:4 slab standing behind the horizon
+    const mh=H*.66,mw=mh/4,mx=Math.round(W/2-mw/2),my=Math.round(H*.34);
+    // stars (none show through the slab)
+    for(const s of this.stars){
+      if(s.x>mx&&s.x<mx+mw&&s.y>my)continue;
+      const a=reduce?.55:.3+.5*Math.sin(t/1100*s.s+s.p)*.5+.25;
+      ctx.fillStyle="rgba(205,220,255,"+a.toFixed(3)+")";ctx.fillRect(s.x,s.y,s.r,s.r)}
+    // station: a wheel turning slowly, upper left
+    const sx=W*.15,sy=H*.2,sr=Math.min(W,H)*.075,ang=reduce?.6:t/52000;
+    ctx.save();ctx.translate(sx,sy);ctx.rotate(-.22);
+    ctx.strokeStyle="rgba(190,205,230,.55)";ctx.lineWidth=Math.max(1.5,sr*.07);
+    ctx.beginPath();ctx.ellipse(0,0,sr,sr*.34,0,0,6.283);ctx.stroke();
+    ctx.lineWidth=1;ctx.strokeStyle="rgba(190,205,230,.3)";
+    for(let i=0;i<3;i++){const a=ang+i*2.0944;ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(Math.cos(a)*sr,Math.sin(a)*sr*.34);ctx.stroke()}
+    ctx.fillStyle="rgba(220,230,250,.75)";ctx.beginPath();ctx.ellipse(0,0,sr*.09,sr*.06,0,0,6.283);ctx.fill();
+    for(let i=0;i<12;i++){const a=ang*1.0+i*.5236,lit=(Math.sin(i*2.7)>0);ctx.fillStyle=lit?"rgba(255,220,150,.85)":"rgba(255,220,150,.2)";
+      ctx.fillRect(Math.cos(a)*sr-1,Math.sin(a)*sr*.34-1,2,2)}
+    ctx.restore();
+    // monolith body, then the planet's limb in front of its foot
+    ctx.fillStyle="#000";ctx.fillRect(mx,my,mw,H);
+    const sunX=W/2-k*W*1.1,sunY=H*.12,moonX=W/2+k*W*.75,moonY=H*.245;
+    // sun glow and flare
+    const gr=H*(.18+.22*near);
+    let g=ctx.createRadialGradient(sunX,sunY,0,sunX,sunY,gr);
+    g.addColorStop(0,"rgba(255,246,220,"+(.55+.35*near)+")");g.addColorStop(.18,"rgba(255,214,150,"+(.22+.2*near)+")");g.addColorStop(1,"rgba(255,170,90,0)");
+    ctx.fillStyle=g;ctx.fillRect(sunX-gr,sunY-gr,gr*2,gr*2);
+    ctx.fillStyle="#fffaf0";ctx.beginPath();ctx.arc(sunX,sunY,H*.011,0,6.283);ctx.fill();
+    if(near>0){
+      g=ctx.createLinearGradient(sunX-W*.4,0,sunX+W*.4,0);
+      g.addColorStop(0,"rgba(255,235,200,0)");g.addColorStop(.5,"rgba(255,240,215,"+(.5*near)+")");g.addColorStop(1,"rgba(255,235,200,0)");
+      ctx.fillStyle=g;ctx.fillRect(sunX-W*.4,sunY-1,W*.8,2);
+      // the slab catches the light along its top edge
+      ctx.fillStyle="rgba(255,240,210,"+(.85*near)+")";ctx.fillRect(mx,my-1,mw,2);
+      ctx.fillStyle="rgba(255,240,210,"+(.25*near)+")";ctx.fillRect(mx-1,my,1,H);ctx.fillRect(mx+mw,my,1,H)}
+    // moon
+    const mr=H*.036;
+    g=ctx.createRadialGradient(moonX-mr*.35,moonY-mr*.35,mr*.1,moonX,moonY,mr);
+    g.addColorStop(0,"#e8e6e0");g.addColorStop(.7,"#8d8b87");g.addColorStop(1,"#3b3a3c");
+    ctx.fillStyle=g;ctx.beginPath();ctx.arc(moonX,moonY,mr,0,6.283);ctx.fill();
+    // planet
+    const R=W*.95,pcx=W/2,pcy=H*.86+R;
+    g=ctx.createRadialGradient(pcx,pcy-R*1.02,R*.02,pcx,pcy,R);
+    g.addColorStop(0,"#0f3a78");g.addColorStop(.06,"#07224d");g.addColorStop(.4,"#030c1f");g.addColorStop(1,"#02050e");
+    ctx.fillStyle=g;ctx.beginPath();ctx.arc(pcx,pcy,R,0,6.283);ctx.fill();
+    for(const [w,a] of [[10,.05],[5,.1],[2.4,.28+.3*near],[1,.55+.3*near]]){
+      ctx.strokeStyle="rgba(120,190,255,"+a+")";ctx.lineWidth=w;ctx.beginPath();ctx.arc(pcx,pcy,R+w/2-1,Math.PI*1.18,Math.PI*1.82);ctx.stroke()}
+    // shooting star now and then
+    if(!reduce&&!this.streak&&performance.now()>this.nextStreak){
+      this.streak={x:rand(W*.1,W*.9),y:rand(0,H*.35),vx:rand(-520,-300),vy:rand(160,300),age:0};
+      this.nextStreak=performance.now()+rand(45000,120000)}
+    if(this.streak){const s=this.streak;s.age+=dt;s.x+=s.vx*dt;s.y+=s.vy*dt;
+      const a=Math.max(0,1-s.age/.9);ctx.strokeStyle="rgba(230,240,255,"+(.8*a)+")";ctx.lineWidth=1.3;
+      ctx.beginPath();ctx.moveTo(s.x,s.y);ctx.lineTo(s.x-s.vx*.09,s.y-s.vy*.09);ctx.stroke();
+      if(s.age>.9)this.streak=null}
+    // quiet readout
+    const left=3600-sih,mm=pad(Math.floor(left/60)),ss=pad(Math.floor(left%60));
+    ctx.font='500 '+Math.max(10,Math.round(H*.016))+'px "Oxanium",monospace';ctx.textAlign="center";
+    try{ctx.letterSpacing=(Math.max(10,Math.round(H*.016))*.4)+"px"}catch(e){}
+    ctx.fillStyle="rgba(143,200,255,"+(.45+.5*near)+")";
+    ctx.fillText(near>.55?"ALIGNMENT":"NEXT ALIGNMENT  "+mm+":"+ss,W/2,W<600?H*.79:H*.945);
+    try{ctx.letterSpacing="0px"}catch(e){}
+  }
+};
+const RENDER={matrix:rainTheme,bold:rainTheme,steam:steamTheme,arcade:arcadeTheme,odyssey:odysseyTheme};
 
 /* ================= theme switching + main loop ================= */
 const bth=document.getElementById("bth"),bthl=document.getElementById("bthl"),metaTheme=document.querySelector('meta[name=theme-color]');
