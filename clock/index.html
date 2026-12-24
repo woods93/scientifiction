@@ -2090,13 +2090,13 @@ function setTheme(i,save){
   if(save)store.set("mc.theme",t.id);
   cur=RENDER[t.id];sizeCanvas();cur.init();
 }
-/* theme menu: opens on click or M; arrows, Enter, 1-9, 0, Shift+1-5 and Esc work from the keyboard */
+/* theme menu: opens on click or M; arrows, Enter and Esc work from the keyboard */
 const tmenu=document.getElementById("tmenu");
 THEMES.forEach((t,i)=>{
   if(GROUP_START[i]){const h=document.createElement("li");h.setAttribute("role","presentation");h.className="grp";h.textContent=GROUP_START[i];tmenu.appendChild(h)}
   const li=document.createElement("li");li.setAttribute("role","none");
   const b=document.createElement("button");b.type="button";b.setAttribute("role","menuitemradio");b.dataset.i=i;
-  b.innerHTML='<span class="sw" style="background:'+t.sw+'"></span><span>'+t.name+'</span><span class="k">'+(i<10?(i+1)%10:i<20?"\u21E7"+(i-10+1)%10:"")+'</span>';
+  b.innerHTML='<span class="sw" style="background:'+t.sw+'"></span><span>'+t.name+'</span>';
   b.onclick=()=>{setTheme(i,true);closeMenu(true)};
   li.appendChild(b);tmenu.appendChild(li);
 });
@@ -2114,8 +2114,6 @@ tmenu.addEventListener("keydown",e=>{
   else if(e.key==="End"){it[it.length-1].focus();e.preventDefault()}
   else if(e.key==="Escape"){closeMenu(true);e.preventDefault();e.stopPropagation()}
   else if(e.key==="Tab"){closeMenu(false)}
-  else if(e.shiftKey&&/^Digit[0-9]$/.test(e.code)){const n=10+(+e.code.slice(5)+9)%10;if(it[n]){it[n].click();e.preventDefault()}}
-  else if(/^[0-9]$/.test(e.key)&&it[(+e.key+9)%10]){it[(+e.key+9)%10].click();e.preventDefault()}
 });
 document.addEventListener("pointerdown",e=>{if(menuOpen()&&!e.target.closest(".mwrap"))closeMenu(false)});
 markMenu();
