@@ -54,6 +54,31 @@ body.t-valis::after{content:"";position:fixed;inset:0;pointer-events:none;z-inde
 body.t-valis.free::after{opacity:0}
 body.t-valis.free #veil{opacity:.3}
 body.t-valis #ctl,body.t-valis #hint{z-index:6}
+#reading{position:fixed;inset:0;z-index:4;display:flex;align-items:center;justify-content:center;pointer-events:none;opacity:0;visibility:hidden;
+  background:radial-gradient(ellipse at center,rgba(2,8,5,.985) 0,rgba(2,8,5,.96) 50%,rgba(2,8,5,.8) 100%);
+  filter:blur(26px);transition:opacity 3.2s ease,filter 3.2s ease,visibility 0s 3.2s}
+#reading.on{opacity:1;visibility:visible;filter:blur(0);transition:opacity 2.8s ease,filter 3.4s cubic-bezier(.2,.7,.2,1),visibility 0s}
+#reading .rd{font-family:"Cinzel",Georgia,serif;text-align:center;color:#d9b25f;max-width:min(92vw,820px);padding:0 4vw}
+#reading .pair{display:flex;align-items:center;justify-content:center;gap:clamp(18px,5vw,64px)}
+#reading svg{width:clamp(78px,15vmin,138px);height:auto;overflow:visible}
+#reading svg rect{fill:#a9e8c9;stroke:none;opacity:0}
+#reading svg{shape-rendering:crispEdges}
+#reading svg.rel rect{fill:#e3bd68}
+#reading.on svg rect{animation:ln 1.1s ease forwards;animation-delay:calc(1.1s + var(--i)*.55s)}
+#reading svg circle{fill:none;stroke:#ff6a45;stroke-width:3;opacity:0}
+#reading.on svg circle{animation:ln 1.2s ease forwards;animation-delay:calc(4.6s + var(--i)*.1s)}
+@keyframes ln{from{opacity:0;filter:blur(6px)}to{opacity:1;filter:blur(0)}}
+#reading .arrow{font-size:clamp(20px,4vmin,34px);opacity:0;color:#ff6a45}
+#reading.on .arrow{animation:ln 1.2s ease 4.8s forwards}
+#reading .num{letter-spacing:.4em;font-size:clamp(10px,1.7vmin,14px);opacity:.7;margin-top:2.2vmin;text-transform:uppercase}
+#reading .nm{font-size:clamp(24px,5.4vmin,48px);color:#a9e8c9;margin-top:.5vmin;text-shadow:0 0 22px rgba(120,230,180,.35)}
+#reading .py{letter-spacing:.14em;font-size:clamp(12px,2vmin,17px);opacity:.8;margin-top:.4vmin}
+#reading .gl{font-family:Georgia,serif;font-style:italic;font-size:clamp(17px,3.1vmin,27px);color:#f3e6c4;margin-top:2.4vmin;line-height:1.35}
+#reading .mv{letter-spacing:.2em;font-size:clamp(10px,1.65vmin,14px);color:#ff8f70;margin-top:2vmin;text-transform:uppercase}
+#reading .tx{opacity:0}
+#reading.on .tx{animation:ln 2.4s ease forwards;animation-delay:var(--d)}
+@media (prefers-reduced-motion:reduce){#reading,#reading.on{filter:none;transition:opacity 1.2s ease,visibility 0s 1.2s}#reading.on{transition:opacity 1.2s ease}
+  #reading.on svg rect,#reading.on svg circle,#reading.on .arrow,#reading.on .tx{animation:none;opacity:1}}
 body.t-oracle{--ff:"Cinzel",Georgia,"Times New Roman",serif;--bg:#040907;--g:#a9e8c9;--gd:#d9b25f;--gl:rgba(120,230,180,.28);
   --tw:600;--ts:min(9.8vw,25vh);--dw:.7em;--cw:.32em;--dwt:600;--dls:.34em;--ds:min(1.7vw,3.4vh);
   --glow:0 0 .04em rgba(190,255,225,.6),0 0 .3em rgba(120,230,180,.28);--veil:3,9,6}
@@ -126,6 +151,7 @@ svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2;stroke-l
   <div id="time" role="timer" aria-label="Current time"></div>
   <div id="date"></div>
 </div>
+<div id="reading" role="status" aria-live="polite" aria-atomic="true"><div class="rd"></div></div>
 <div id="hint">F fullscreen &middot; M themes &middot; T 12/24h &middot; D date &middot; double-click toggles fullscreen</div>
 <div id="ctl">
   <a class="back" href="../" title="Back to The Scientifiction Institute">&larr; Institute</a>
@@ -700,6 +726,7 @@ const valisTheme={
 /* ================= oracle: the clock as three hexagrams (hours, minutes, seconds as six-line binary), a slow bagua wheel, fifty yarrow stalks ================= */
 const oracleTheme={
   init(){},
+  stalk(){return W<600?[W*.4,H*.885,W*.6,H*.872]:[W*.2,H*.945,W*.29,H*.935]},
   tri(cx,cy,bits,w,col){const lt=w*.16,gap=w*.14;ctx.fillStyle=col;
     for(let i=0;i<3;i++){const y=cy+(1-i)*(lt+gap)-lt/2;
       if((bits>>i)&1)ctx.fillRect(cx-w/2,y,w,lt);else{const hw=w*.42;ctx.fillRect(cx-w/2,y,hw,lt);ctx.fillRect(cx+w/2-hw,y,hw,lt)}}},
@@ -722,7 +749,9 @@ const oracleTheme={
     // fifty yarrow stalks, one set aside
     for(let i=0;i<49;i++){const x=W*(i+.5)/49,len=H*(.5+.22*Math.sin(i*12.3)),sw=reduce?0:Math.sin(t/3000+i*.7)*6;
       ctx.strokeStyle="rgba(217,178,95,"+(.07+.05*Math.sin(i*3.1))+")";ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x+sw,H*.5-len/2);ctx.lineTo(x-sw,H*.5+len/2);ctx.stroke()}
-    ctx.strokeStyle="rgba(255,106,69,.5)";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(W*.2,H*.945);ctx.lineTo(W*.29,H*.935);ctx.stroke();
+    {const k=this.stalk(),gl=Math.max(0,(this.glow||0)-now)/1400,pulse=reduce?0:.5+.5*Math.sin(t/900);
+      ctx.save();ctx.lineCap="round";ctx.shadowColor="rgba(255,106,69,.9)";ctx.shadowBlur=4+14*gl+3*pulse;
+      ctx.strokeStyle="rgba(255,106,69,"+(.5+.45*gl)+")";ctx.lineWidth=2+gl*1.5;ctx.beginPath();ctx.moveTo(k[0],k[1]);ctx.lineTo(k[2],k[3]);ctx.stroke();ctx.restore()}
     // the three hexagrams
     const w=Math.max(66,Math.min(W*.085,120)),cy=H*.735,sp=w*2.1;
     const hv=d.getHours(),mv=d.getMinutes(),sv=d.getSeconds(),hp=dp.getHours(),mp=dp.getMinutes(),sp2=dp.getSeconds();
@@ -777,6 +806,74 @@ addEventListener("resize",()=>{sizeCanvas();cur.init()});
 function loop(t){requestAnimationFrame(loop);tick();cur.frame(t)}
 setTheme(themeIx,false);requestAnimationFrame(loop);
 setInterval(tick,500);      // keeps the tab title right when the tab is in the background
+
+
+/* ================= Oracle easter egg: triple-click the set-aside stalk to throw a reading ================= */
+const HEX_KW=[[1,34,5,26,11,9,14,43],[25,51,3,27,24,42,21,17],[6,40,29,4,7,59,64,47],[33,62,39,52,15,53,56,31],[12,16,8,23,2,20,35,45],[44,32,48,18,46,57,50,28],[13,55,63,22,36,37,30,49],[10,54,60,41,19,61,38,58]];
+const TRI_BITS={7:0,1:1,2:2,4:3,0:4,6:5,5:6,3:7};   // key = l0+2*l1+4*l2 (bottom line first, yang=1) -> index in Heaven,Thunder,Water,Mountain,Earth,Wind,Fire,Lake
+const HEX_INFO=[null,
+["Qián","The Creative","Pure drive. Begin, and keep going."],["Kūn","The Receptive","Yield, hold, and let things grow."],["Zhūn","Difficulty at the Start","Everything begins messy. Stay patient."],["Méng","Youthful Folly","Ask honestly; the teacher is not the answer."],
+["Xū","Waiting","Not yet. Wait without worry."],["Sòng","Conflict","A quarrel; settle it before it sets."],["Shī","The Army","Discipline, and a shared aim."],["Bǐ","Holding Together","Come together; choose your people."],
+["Xiǎo Chù","Small Taming","Small restraint gathers the cloud."],["Lǚ","Treading","Step carefully near the tiger's tail."],["Tài","Peace","Heaven and earth meet. Enjoy it."],["Pǐ","Standstill","Nothing passes between. Wait it out."],
+["Tóng Rén","Fellowship","Common cause, open doors."],["Dà Yǒu","Great Possession","Abundance; carry it lightly."],["Qiān","Modesty","Humility, quietly, wins."],["Yù","Enthusiasm","Joy and momentum. Sing together."],
+["Suí","Following","Follow, and be worth following."],["Gǔ","Repair","Mend what was left to rot."],["Lín","Approach","Something good draws near; meet it."],["Guān","Contemplation","Look closely before you act."],
+["Shì Hé","Biting Through","Bite through the obstruction."],["Bì","Grace","Beauty adorns; don't mistake it for substance."],["Bō","Splitting Apart","Things fall away. Let them."],["Fù","Return","The turning point. Light comes back."],
+["Wú Wàng","Innocence","Act without scheming."],["Dà Chù","Great Taming","Gather strength before the leap."],["Yí","Nourishment","Mind what you feed, body and mind."],["Dà Guò","Great Excess","The beam bends. Act decisively."],
+["Kǎn","The Abyss","Deep water. Keep your nerve and your truth."],["Lí","Clinging Fire","Be bright by tending what you hold."],["Xián","Influence","Mutual attraction. Be willing to be moved."],["Héng","Duration","Persistence that renews itself."],
+["Dùn","Retreat","Retreat is a skill."],["Dà Zhuàng","Great Power","Great strength. Be sure it serves the right."],["Jìn","Progress","Sunrise over the plain. Advance."],["Míng Yí","Darkening of the Light","Dim the light, but keep it alive."],
+["Jiā Rén","The Family","Home sets the pattern."],["Kuí","Opposition","Differences that can still complement."],["Jiǎn","Obstruction","Obstacle ahead. Turn inward; ask for help."],["Jiě","Deliverance","Release. The knot loosens."],
+["Sǔn","Decrease","Lose a little, gain clarity."],["Yì","Increase","Gain, and share it."],["Guài","Breakthrough","Speak the decisive word."],["Gòu","Coming to Meet","An unexpected meeting. Be wary."],
+["Cuì","Gathering","Gather, with purpose."],["Shēng","Pushing Upward","Slow, steady rising."],["Kùn","Oppression","Exhausted. Keep your word anyway."],["Jǐng","The Well","The well remains. Draw from it."],
+["Gé","Revolution","Shed the old skin."],["Dǐng","The Cauldron","Turn what you carry into nourishment."],["Zhèn","The Arousing","Shock, then laughter."],["Gèn","Keeping Still","Be still. The mountain doesn't hurry."],
+["Jiàn","Gradual Progress","Gradual, and so lasting."],["Guī Mèi","The Marrying Maiden","Pursuit without footing. Know the terms."],["Fēng","Abundance","Midday brilliance. It will turn."],["Lǚ","The Wanderer","A guest everywhere. Stay gentle."],
+["Xùn","The Gentle Wind","Penetrate like wind: gently, persistently."],["Duì","The Joyous Lake","Delight in good company."],["Huàn","Dispersion","Dissolve the barrier."],["Jié","Limitation","Set limits. They give shape."],
+["Zhōng Fú","Inner Truth","Sincerity reaches even the unlikely."],["Xiǎo Guò","Small Excess","Attend to small things."],["Jì Jì","After Completion","Completed. Stay watchful."],["Wèi Jì","Before Completion","Nearly there. Don't tip the cup."]];
+function hexNum(lines){const lo=lines[0]|lines[1]<<1|lines[2]<<2,up=lines[3]|lines[4]<<1|lines[5]<<2;
+  // lines are 1=yang. trigram key uses bottom line as bit0
+  return HEX_KW[TRI_BITS[lo]][TRI_BITS[up]]}
+function yarrowLine(){const r=Math.random()*16;return r<1?6:r<4?9:r<9?7:8}   // 6 old yin 1/16, 9 old yang 3/16, 7 young yang 5/16, 8 young yin 7/16
+function hexSVG(lines,moving,rel){
+  const w=120,lt=11,gp=10,hh=6*lt+5*gp;let o='<svg viewBox="0 0 '+w+' '+hh+'" class="'+(rel?"rel":"")+'" aria-hidden="true">';
+  for(let i=0;i<6;i++){const y=hh-lt-i*(lt+gp),st='style="--i:'+i+'"';
+    if(lines[i])o+='<rect '+st+' x="0" y="'+y+'" width="'+w+'" height="'+lt+'"/>';
+    else o+='<rect '+st+' x="0" y="'+y+'" width="'+w*.43+'" height="'+lt+'"/><rect '+st+' x="'+w*.57+'" y="'+y+'" width="'+w*.43+'" height="'+lt+'"/>';
+    if(moving&&moving[i])o+='<circle '+st+' cx="'+(w+14)+'" cy="'+(y+lt/2)+'" r="4.5"/>'}
+  return o+'</svg>'}
+const rdEl=document.getElementById("reading"),rdBox=rdEl.querySelector(".rd");let rdT1=0,rdT2=0,rdBusy=false;
+function endReading(){clearTimeout(rdT1);clearTimeout(rdT2);rdEl.classList.remove("on");rdT2=setTimeout(()=>{rdBusy=false;rdBox.innerHTML=""},3400)}
+function throwReading(){
+  if(rdBusy)return;rdBusy=true;
+  const v=[0,0,0,0,0,0].map(yarrowLine),prim=v.map(x=>x===7||x===9?1:0),mov=v.map(x=>x===6||x===9),rel=v.map(x=>x===6?1:x===9?0:(x===7?1:0));
+  const a=hexNum(prim),A=HEX_INFO[a],anyMove=mov.some(Boolean);let b=0,B=null;
+  if(anyMove){b=hexNum(rel);B=HEX_INFO[b]}
+  const mvLines=mov.map((m,i)=>m?i+1:0).filter(Boolean);
+  let h='<div class="pair">'+hexSVG(prim,mov,false)+(anyMove?'<div class="arrow">&rarr;</div>'+hexSVG(rel,null,true):'')+'</div>';
+  h+='<div class="num tx" style="--d:3.6s">Hexagram '+a+'</div><div class="nm tx" style="--d:3.9s">'+A[1]+'</div><div class="py tx" style="--d:4.2s">'+A[0]+'</div>';
+  h+='<div class="gl tx" style="--d:4.8s">'+A[2]+'</div>';
+  if(anyMove)h+='<div class="mv tx" style="--d:5.8s">Moving '+(mvLines.length>1?'lines ':'line ')+mvLines.join(", ")+' &middot; becomes '+b+', '+B[1]+'</div>';
+  rdBox.innerHTML=h;
+  rdEl.setAttribute("aria-label","Hexagram "+a+", "+A[1]+". "+A[2]+(anyMove?" Moving lines "+mvLines.join(", ")+", becoming hexagram "+b+", "+B[1]+".":""));
+  requestAnimationFrame(()=>requestAnimationFrame(()=>rdEl.classList.add("on")));
+  rdT1=setTimeout(endReading,(anyMove?22:19)*1000);
+}
+let stalkTaps=[];
+window.__oracle={hexNum,stalk:()=>oracleTheme.stalk(),busy:()=>rdBusy};
+document.addEventListener("pointerdown",e=>{
+  if(rdBusy&&rdEl.classList.contains("on")){endReading();return}
+  if(cur!==oracleTheme||e.target.closest("button,a,#tmenu"))return;
+  const k=oracleTheme.stalk(),dx=k[2]-k[0],dy=k[3]-k[1],L2=dx*dx+dy*dy;
+  let u=((e.clientX-k[0])*dx+(e.clientY-k[1])*dy)/L2;u=Math.max(0,Math.min(1,u));
+  const dist=Math.hypot(e.clientX-(k[0]+u*dx),e.clientY-(k[1]+u*dy));
+  const now=Date.now();
+  if(dist>(e.pointerType==="touch"?34:20)){stalkTaps=[];return}
+  oracleTheme.glow=now+1400;stalkTaps=stalkTaps.filter(x=>now-x<1600);stalkTaps.push(now);
+  if(stalkTaps.length>=3){stalkTaps=[];oracleTheme.glow=now+2600;throwReading()}
+});
+document.addEventListener("keydown",e=>{
+  if(e.ctrlKey||e.metaKey||e.altKey)return;
+  if(e.key==="Escape"&&rdBusy){endReading();return}
+  if(cur===oracleTheme&&e.key.toLowerCase()==="i"&&!menuOpen())throwReading();
+});
 
 /* ================= fullscreen ================= */
 const bfs=document.getElementById("bfs"),bfsl=document.getElementById("bfsl");
