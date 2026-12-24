@@ -1499,6 +1499,8 @@ const lodgeTheme={
     for(let r=0;r<rows;r++){const y0=hz+(H-hz)*Math.pow(r/rows,1.7),y1=hz+(H-hz)*Math.pow((r+1)/rows,1.7),s0=(y0-vy)/(H-vy),s1=(y1-vy)/(H-vy),cw=W*.12;
       for(let c=-9;c<9;c++){ctx.fillStyle=((c+r)&1)?"#14173a":"#e6dcc0";ctx.globalAlpha=((c+r)&1)?1:.9;ctx.beginPath();ctx.moveTo(W/2+c*cw*s0,y0);ctx.lineTo(W/2+(c+1)*cw*s0,y0);ctx.lineTo(W/2+(c+1)*cw*s1,y1);ctx.lineTo(W/2+c*cw*s1,y1);ctx.fill()}}ctx.globalAlpha=1;
     this.pillar(W*.09,"#c79a3a","B");this.pillar(W*.91,"#c79a3a","J");
+    // a blue lodge is dark inside: dim the room, leave a little candlelight around the lights
+    ctx.fillStyle="rgba(1,2,14,.62)";ctx.fillRect(0,0,W,H);{const lg=ctx.createRadialGradient(W/2,H*.24,0,W/2,H*.24,Math.min(W,H)*.55);lg.addColorStop(0,"rgba(255,200,110,.13)");lg.addColorStop(1,"rgba(255,200,110,0)");ctx.fillStyle=lg;ctx.fillRect(0,0,W,H)}
     const S=Math.min(W,H)*.1,lt=e>=0?Math.sin(Math.PI*c01(e/10)):0,open=.55+.5*ease3(c01(e/4))*(e<7?1:c01(1-(e-7)/3)),gl=.25+.75*lt;
     this.sqc(W/2,H*.22,S,e>=0?.55+(open-.55)*1:.55,gl);
     const d=new Date();if(d.getHours()===12&&d.getMinutes()===0){ctx.fillStyle="rgba(232,194,90,.7)";ctx.font='600 '+Math.round(H*.022)+'px "Cinzel",serif';ctx.textAlign="center";try{ctx.letterSpacing="9px"}catch(x){}ctx.fillText("HIGH TWELVE",W/2,H*.66);try{ctx.letterSpacing="0px"}catch(x){}}
