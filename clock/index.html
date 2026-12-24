@@ -191,6 +191,8 @@ svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2;stroke-l
 #tmenu button{width:100%;justify-content:flex-start;gap:12px;border-color:transparent;background:transparent;padding:10px 12px;backdrop-filter:none;text-align:left}
 #tmenu button[aria-checked=true]{background:color-mix(in srgb,var(--g) 18%,transparent)}
 #tmenu .sw{width:14px;height:14px;border-radius:50%;flex:none;border:1px solid rgba(255,255,255,.35)}
+#tmenu .grp{padding:8px 12px 4px;font-size:10px;letter-spacing:.22em;text-transform:uppercase;opacity:.5;cursor:default}
+#tmenu .grp:not(:first-child){margin-top:6px;border-top:1px solid rgba(255,255,255,.12);padding-top:12px}
 #tmenu .k{margin-left:auto;opacity:.55;font-size:10px;letter-spacing:.08em}
 #bth .car{width:10px;height:10px;margin-left:2px;transition:transform .2s}
 #bth[aria-expanded=true] .car{transform:rotate(180deg)}
@@ -233,6 +235,8 @@ svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2;stroke-l
 const store={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:v}catch(e){return d}},
              set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 const THEMES=[{id:"matrix",name:"Matrix",bg:"#000800",sw:"#22c24a"},{id:"bold",name:"Matrix Bold",bg:"#000800",sw:"#00ff41"},{id:"steam",name:"Steampunk",bg:"#0b0603",sw:"#ffb347"},{id:"arcade",name:"Arcade",bg:"#06041a",sw:"linear-gradient(135deg,#5ff3ff 50%,#ff4fd8 50%)"},{id:"odyssey",name:"Odyssey",bg:"#02030a",sw:"linear-gradient(135deg,#e9f1ff 50%,#1f5fb8 50%)"},{id:"reel",name:"Steamboat",bg:"#cfcfca",sw:"linear-gradient(135deg,#0c0c0c 50%,#f4f1e6 50%)"},{id:"ubik",name:"Ubik",bg:"#04080c",sw:"linear-gradient(135deg,#e2f6ff 50%,#ffb25a 50%)"},{id:"valis",name:"VALIS",bg:"#060202",sw:"linear-gradient(135deg,#ff7a4a 50%,#ff4fa3 50%)"},{id:"oracle",name:"Oracle",bg:"#040907",sw:"linear-gradient(135deg,#8fe3b8 50%,#ff6a45 50%)"},{id:"tarot",name:"Tarot",bg:"#0d0a1f",sw:"linear-gradient(135deg,#f0dfae 50%,#8c2230 50%)"},{id:"astro",name:"Astrology",bg:"#2b1609",sw:"linear-gradient(135deg,#e8742a 50%,#f6e3b4 50%)"},{id:"scanner",name:"Scanner",bg:"#2a1b14",sw:"linear-gradient(135deg,#2f7f7a 33%,#e0a93b 33% 66%,#b5472a 66%)"},{id:"danger",name:"Dangerfield",bg:"#120a05",sw:"linear-gradient(135deg,#f4d18b 50%,#d8281a 50%)"},{id:"slip",name:"Time-Slip",bg:"#3a1c24",sw:"linear-gradient(135deg,#e8b075 50%,#7e4a2a 50%)"},{id:"kipple",name:"Kipple",bg:"#262421",sw:"linear-gradient(135deg,#a29b90 50%,#47443f 50%)"}];
+const PKD_IDS=["ubik","valis","oracle","scanner","danger","slip","kipple"];
+THEMES.sort((a,b)=>{const pa=PKD_IDS.indexOf(a.id),pb=PKD_IDS.indexOf(b.id),ga=pa<0?1:0,gb=pb<0?1:0;return ga-gb||(ga?0:pa-pb)});   // PKD first, in the order above; the rest keep their order (sort is stable)
 let themeIx=Math.max(0,THEMES.findIndex(t=>t.id===store.get("mc.theme","matrix")));
 let h24=store.get("mc.h24","1")==="1";
 let showDate=store.get("mc.date","1")==="1";
@@ -1376,6 +1380,7 @@ function setTheme(i,save){
 /* theme menu: opens on click or M; arrows, Enter, 1-9, 0, Shift+1-5 and Esc work from the keyboard */
 const tmenu=document.getElementById("tmenu");
 THEMES.forEach((t,i)=>{
+  if(i===0||i===PKD_IDS.length){const h=document.createElement("li");h.setAttribute("role","presentation");h.className="grp";h.textContent=i===0?"PKD":"Others";tmenu.appendChild(h)}
   const li=document.createElement("li");li.setAttribute("role","none");
   const b=document.createElement("button");b.type="button";b.setAttribute("role","menuitemradio");b.dataset.i=i;
   b.innerHTML='<span class="sw" style="background:'+t.sw+'"></span><span>'+t.name+'</span><span class="k">'+(i<10?(i+1)%10:i<20?"\u21E7"+(i-10+1)%10:"")+'</span>';
