@@ -1167,13 +1167,13 @@ document.addEventListener("pointerdown",e=>{
   const hot=cur.hot,now=_dn();
   if(hot&&!hot.call(cur,e.clientX,e.clientY)){gTaps=[];return}
   gTaps=gTaps.filter(p=>now-p.t<2000&&Math.hypot(p.x-e.clientX,p.y-e.clientY)<90);gTaps.push({t:now,x:e.clientX,y:e.clientY});
-  if(gTaps.length>=3){gTaps=[];clearTimeout(fsT);cur.egg()}
+  if(gTaps.length>=3){gTaps=[];clearTimeout(fsT);cur.egg();eggHide()}
 });
 document.addEventListener("keydown",e=>{
   if(e.ctrlKey||e.metaKey||e.altKey||e.repeat)return;
   const k=e.key.toLowerCase();
   if(k==="u"&&!menuOpen()&&cur===ubikTheme){ubikTheme.drift();return}
-  if(k==="e"&&!menuOpen()){if(rdBusy){endReading();return}if(cur.egg)cur.egg()}
+  if(k==="e"&&!menuOpen()){if(rdBusy){endReading();return}if(cur.egg){cur.egg();eggHide()}}
   else if(k==="escape"&&skewing())skewEnd();
 });
 
@@ -2290,12 +2290,15 @@ document.addEventListener("keydown",e=>{
 
 /* ================= controls fade when idle ================= */
 const ctl=document.getElementById("ctl"),hint=document.getElementById("hint");let idleT;
+let quietUntil=0;
+/* when an egg fires, put the controls away at once; moving the mouse (after a short grace) or pressing a key brings them back */
+function eggHide(){quietUntil=performance.now()+900;setTimeout(()=>{if(menuOpen())return;clearTimeout(idleT);ctl.classList.add("hide");hint.classList.add("hide");document.body.classList.add("idle")},0)}
 function kick(){
   ctl.classList.remove("hide");hint.classList.remove("hide");document.body.classList.remove("idle");
   clearTimeout(idleT);
   idleT=setTimeout(()=>{if(menuOpen()){kick();return}ctl.classList.add("hide");hint.classList.add("hide");document.body.classList.add("idle")},3500);
 }
-["mousemove","mousedown","touchstart","keydown"].forEach(ev=>addEventListener(ev,kick,{passive:true}));
+["mousemove","mousedown","touchstart","keydown"].forEach(ev=>addEventListener(ev,e=>{if(performance.now()<quietUntil&&(e.type==="mousemove"||e.type==="mousedown"||e.type==="keydown"))return;kick()},{passive:true}));
 ctl.addEventListener("focusin",kick);kick();
 
 /* ================= keep the screen awake (where supported) ================= */
