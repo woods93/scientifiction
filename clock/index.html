@@ -1172,7 +1172,7 @@ document.addEventListener("pointerdown",e=>{
 document.addEventListener("keydown",e=>{
   if(e.ctrlKey||e.metaKey||e.altKey||e.repeat)return;
   const k=e.key.toLowerCase();
-  if(k==="u"&&!menuOpen()&&cur===ubikTheme){ubikTheme.drift();return}
+  if(k==="u"&&!menuOpen()&&cur===ubikTheme){ubikTheme.drift();eggHide();return}
   if(k==="e"&&!menuOpen()){if(rdBusy){endReading();return}if(cur.egg){cur.egg();eggHide()}}
   else if(k==="escape"&&skewing())skewEnd();
 });
@@ -1276,7 +1276,7 @@ function showHoroscope(i){
 }
 document.addEventListener("pointerdown",e=>{
   if(cur!==astroTheme||rdBusy||e.target.closest("button,a,#tmenu"))return;
-  const i=astroTheme.hit(e.clientX,e.clientY,e.pointerType==="touch"?1.6:1.2);if(i>=0){showHoroscope(i);return}
+  const i=astroTheme.hit(e.clientX,e.clientY,e.pointerType==="touch"?1.6:1.2);if(i>=0){showHoroscope(i);eggHide();return}
   if(astroTheme.bandAt(e.clientX,e.clientY)>=0)astroTheme.groove(e.clientX,e.clientY)});
 document.addEventListener("keydown",e=>{if(cur!==astroTheme||e.ctrlKey||e.metaKey||e.altKey||e.repeat||e.key.toLowerCase()!=="g")return;if(e.shiftKey)astroTheme.reset();else astroTheme.groove()});
 document.addEventListener("pointermove",e=>{if(cur!==astroTheme){return}const i=astroTheme.hit(e.clientX,e.clientY);astroTheme.hover=i;cv.style.cursor=(i>=0||astroTheme.bandAt(e.clientX,e.clientY)>=0)?"pointer":""});
@@ -2257,7 +2257,7 @@ document.addEventListener("pointerdown",e=>{
   const now=Date.now();
   if(dist>(e.pointerType==="touch"?34:20)){stalkTaps=[];return}
   oracleTheme.glow=now+1400;stalkTaps=stalkTaps.filter(x=>now-x<2200);stalkTaps.push(now);
-  if(stalkTaps.length>=3){clearTimeout(fsT);stalkTaps=[];oracleTheme.glow=now+2600;throwReading()}
+  if(stalkTaps.length>=3){clearTimeout(fsT);stalkTaps=[];oracleTheme.glow=now+2600;throwReading();eggHide()}
 });
 document.addEventListener("keydown",e=>{
   if(e.ctrlKey||e.metaKey||e.altKey)return;
