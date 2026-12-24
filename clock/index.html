@@ -1048,35 +1048,33 @@ function horoscope(i,d){const r=hsRng(i+"|"+d.getFullYear()+"-"+d.getMonth()+"-"
   const m1=Math.floor(r()*HS_MID.length);let m2=Math.floor(r()*HS_MID.length);if(m2===m1)m2=(m2+1)%HS_MID.length;
   const c=Math.floor(r()*12);let mate=Math.floor(r()*12);if(mate===i)mate=(mate+5)%12;
   return {text:pk(HS_OPEN)+" "+HS_MID[m1]+" "+HS_MID[m2]+" "+pk(HS_CAUT)+" "+pk(HS_END),lucky:1+Math.floor(r()*99),color:HS_COLORS[c],mate:SIGNS[mate][0]}}
-const GROOVES=[
- {n:"Burnt Orange",b:["#e8742a","#f4a05a","#a8461a","#f6e3b4","#7a8b2e","#3a1a0a"],plate:"#2b1206",g:"#fff0d0",gd:"#ffc07a",sh:"#a8461a",sh2:"#3a1a0a",ac:"#c9531a",ac2:"#e8742a"},
- {n:"Marigold",b:["#f0a640","#f7cc7a","#b87a1c","#f6e3b4","#b5472a","#4a2a14"],plate:"#2b1b06",g:"#fff3d2",gd:"#ffd98a",sh:"#b87a1c",sh2:"#3a2408",ac:"#b8700f",ac2:"#f0a640"},
- {n:"Cream",b:["#f6e3b4","#fff3d6","#c9b07c","#e8742a","#7a8b2e","#4a2a14"],plate:"#2a1f10",g:"#fff7e0",gd:"#f6e3b4",sh:"#c9531a",sh2:"#3a1a0a",ac:"#a8452a",ac2:"#f0c070"},
- {n:"Avocado",b:["#7a8b2e","#a3b04a","#4f5a1c","#f6e3b4","#c9922e","#2e3410"],plate:"#171b08",g:"#f3ecc0",gd:"#c8d46a",sh:"#4f5a1c",sh2:"#12150a",ac:"#5e6e1c",ac2:"#a3b04a"},
- {n:"Rust",b:["#b5472a","#d9704a","#7a2a14","#f6e3b4","#f0a640","#2a0f08"],plate:"#240a05",g:"#ffe6c8",gd:"#f0a070",sh:"#7a2a14",sh2:"#2a0f08",ac:"#9a3a1e",ac2:"#d9704a"},
- {n:"Chocolate",b:["#4a2a14","#7a4a2a","#2a1409","#f6e3b4","#e8742a","#9a6a3a"],plate:"#150a03",g:"#f6e3b4",gd:"#e0b07a",sh:"#7a4a2a",sh2:"#0e0602",ac:"#6a3a1c",ac2:"#e8742a"}];
-const GMAP={};(()=>{[0,1,2,3,4,5].forEach(j=>GROOVES.forEach((g,i)=>{if(!(g.b[j] in GMAP)&&(j<3||GROOVES.some(q=>q.b[0]===g.b[j])||true)){}}));
-  GROOVES.forEach((g,i)=>{GMAP[g.b[0]]=i});                                    // primaries win
-  GROOVES.forEach((g,i)=>{for(const j of [1,2])if(!(g.b[j] in GMAP))GMAP[g.b[j]]=i});   // then each groove's own tint and shade
-  GROOVES.forEach((g,i)=>{for(const j of [3,4,5])if(!(g.b[j] in GMAP))GMAP[g.b[j]]=i})})();
-function grooveOf(col){if(col in GMAP)return GMAP[col];const c=hx(col);let best=0,bd=1e9;GROOVES.forEach((g,i)=>{const p=hx(g.b[0]),d=(p[0]-c[0])**2+(p[1]-c[1])**2+(p[2]-c[2])**2;if(d<bd){bd=d;best=i}});return best}
+const hsl2hex=(h,sa,l)=>{h=((h%360)+360)%360;const k=n=>(n+h/30)%12,a2=sa*Math.min(l,1-l),f=n=>l-a2*Math.max(-1,Math.min(k(n)-3,Math.min(9-k(n),1)));
+  return "#"+[f(0),f(8),f(4)].map(v=>Math.round(v*255).toString(16).padStart(2,"0")).join("")};
+const HUES70=[18,38,72,8,340,200,270,160,48,310,100,222];            // orange, marigold, avocado, rust, plum, teal, purple, sea-green, gold, magenta, lime, denim
+function genPal(h,m){return {h,m,
+  b:[hsl2hex(h,.62,.47),hsl2hex(h+(m?-38:38),.66,.56),hsl2hex(h+180,.55,.46),hsl2hex(h+16,.55,.86),hsl2hex(h+(m===2?120:-36),.62,.38),hsl2hex(h+8,.5,.2)],
+  plate:hsl2hex(h,.5,.07),g:hsl2hex(h+14,.75,.9),gd:hsl2hex(h+(m?-34:34),.85,.72),sh:hsl2hex(h,.65,.32),sh2:hsl2hex(h,.5,.08),ac:hsl2hex(h,.68,.34),ac2:hsl2hex(h+(m?-38:38),.72,.56)}}
 const FARTHINGS=["FAR OUT.","GROOVY.","RIGHT ON.","DIG IT.","HEAVY.","OUTTA SIGHT.","COSMIC."];
 const hx=c=>[parseInt(c.slice(1,3),16),parseInt(c.slice(3,5),16),parseInt(c.slice(5,7),16)];
 const mixHex=(a,b,t)=>{const x=hx(a),y=hx(b);return "rgb("+x.map((v,i)=>Math.round(v+(y[i]-v)*t)).join(",")+")"};
 const astroTheme={
-  gi:+store.get("mc.groove",-1),from:null,tt:0,wob:0,say:"",sayT:0,
+  pj:(()=>{try{return JSON.parse(store.get("mc.pal","null"))}catch(e){return null}})(),from:null,tt:0,fx:null,say:"",sayT:0,
   hover:-1,
   init(){this.setGeo();this.from=null;this.applyVars()},
-  cur(){return GROOVES[this.gi>=0?this.gi:-1]||null},
+  cur(){return this.pj?genPal(this.pj.h,this.pj.m):null},
   base(){return ["#e8742a","#f0a640","#f6e3b4","#7a8b2e","#b5472a","#4a2a14"]},
-  bands(){const pr=GROOVES.map(g=>g.b[0]);if(this.gi<0)return this.base();const i=this.gi;return [0,1,2,3,4,5].map(d=>pr[(i+d)%6])},   // the active color hugs the plate, the rest follow outward
+  bands(){const c=this.cur();return c?c.b:this.base()},
   applyVars(){const st=document.body.style,c=this.cur();
     if(!c){["--g","--gd","--glow","--ac","--ac2"].forEach(v=>st.removeProperty(v));return}
     st.setProperty("--g",c.g);st.setProperty("--gd",c.gd);st.setProperty("--glow",".035em .035em 0 "+c.sh+",.07em .07em 0 "+c.sh2);st.setProperty("--ac",c.ac);st.setProperty("--ac2",c.ac2)},
   bandAt(x,y){this.setGeo();const u=Math.hypot((x-this.cx)/this.rx,(y-this.cy)/this.ry);if(u<.95||this.hit(x,y,1.5)>=0)return -1;
     const du=Math.max(W,H)*(W<600?.024:.04)/Math.min(this.rx,this.ry),k=Math.floor((u-.93)/du);return k<0?-1:k%this.bands().length},
-  groove(k,x,y){const g=this.gi,fr=this.pal();this.from=fr;this.tt=performance.now();this.gi=k;store.set("mc.groove",String(k));this.applyVars();this.wob=1;this.say=rnd(FARTHINGS);this.sayT=performance.now();
-    document.getElementById("reading").setAttribute("aria-label","");},
+  groove(x,y){const fr=this.pal(),old=this.pj?this.pj.h:null;let h;
+    do{h=HUES70[Math.floor(Math.random()*HUES70.length)]+Math.round(rand(-14,14))}while(old!==null&&Math.abs(((h-old+540)%360)-180)<50&&false||(old!==null&&Math.min(Math.abs(h-old),360-Math.abs(h-old))<45));
+    this.from=fr;this.tt=performance.now();this.pj={h:((h%360)+360)%360,m:Math.floor(Math.random()*3)};store.set("mc.pal",JSON.stringify(this.pj));this.applyVars();
+    this.fx={t0:performance.now(),x:x==null?this.cx:x,y:y==null?this.cy:y,sd:Math.random()*100,blobs:Array.from({length:9},(_,i)=>({x:Math.random(),r:rand(.07,.16),v:rand(.5,1),p:Math.random()*6.28,c:i%6}))};
+    this.say=rnd(FARTHINGS);this.sayT=performance.now()},
+  reset(){this.from=this.pal();this.tt=performance.now();this.pj=null;store.set("mc.pal","null");this.applyVars();this.say="BACK TO THE GROOVE.";this.sayT=performance.now()},
   pal(){const c=this.cur();return {b:this.bands().slice(),plate:c?c.plate:"#241108",mine:c?c.b[1]:"#f0a640",ring:c?c.b[1]:"#f0a640"}},
   setGeo(){this.cx=W/2;this.cy=H*.5;const land=W>H;this.rx=Math.min(W*.42,land?H*.4:W*.42);this.ry=Math.min(H*.4,land?H*.4:H*.36);this.dr=Math.max(17,Math.min(W,H)*.05)},
   pos(i){const th=(165+i*30)*Math.PI/180;return [this.cx+Math.cos(th)*this.rx,this.cy-Math.sin(th)*this.ry]},
@@ -1088,9 +1086,19 @@ const astroTheme={
     const P=this.pal(),tp=this.from?Math.min(1,(performance.now()-this.tt)/1100):1,e=tp*tp*(3-2*tp);
     const cols=P.b.map((c,i)=>this.from&&tp<1?mixHex(this.from.b[i%this.from.b.length],c,e):c),plate=this.from&&tp<1?mixHex(this.from.plate,P.plate,e):P.plate,mineC=this.from&&tp<1?mixHex(this.from.mine,P.mine,e):P.mine;
     if(tp>=1)this.from=null;
-    this.wob=Math.max(0,this.wob-.012);
+    const fxp=this.fx?(performance.now()-this.fx.t0)/5200:2;if(fxp>=1)this.fx=null;const env=this.fx?Math.sin(Math.PI*Math.min(1,fxp)):0;this.wob=reduce?0:env*1.9;
     const rmin=Math.min(this.rx,this.ry),du=band/rmin,u0=Math.max(W/2/this.rx,H/2/this.ry)*1.5+1,nb=Math.ceil((u0-.93)/du),wb=reduce?0:band*.25*this.wob;
     for(let kk=nb-1;kk>=0;kk--){const u=.93+(kk+1)*du;ctx.fillStyle=cols[kk%cols.length];ctx.beginPath();ctx.ellipse(cx,cy,this.rx*u+br+Math.sin(t/180+kk*1.7)*wb,this.ry*u+br+Math.sin(t/180+kk*1.7)*wb,0,0,6.2832);ctx.fill()}
+    if(this.fx&&!reduce){const f=this.fx,pt=performance.now()-f.t0,rmaxx=Math.hypot(W,H)*.62;
+      // spiral arms, swirling out from where you clicked
+      ctx.save();ctx.globalCompositeOperation="screen";ctx.lineCap="round";
+      for(let arm=0;arm<6;arm++){ctx.beginPath();ctx.strokeStyle=cols[arm%cols.length];ctx.globalAlpha=.42*env;ctx.lineWidth=band*(.55+.25*Math.sin(pt/700+arm));
+        for(let th=.2;th<6*Math.PI;th+=.12){const r=th/(6*Math.PI)*rmaxx*(.4+.9*Math.min(1,pt/1500)),an=th+arm*Math.PI/3+pt/900*(arm%2?1:-1),x=f.x+Math.cos(an)*r,y=f.y+Math.sin(an)*r*(W>H?1:1.15);th<.3?ctx.moveTo(x,y):ctx.lineTo(x,y)}
+        ctx.stroke()}
+      // lava-lamp blobs rising, wobbling, merging
+      for(const b of f.blobs){const p=Math.min(1,pt/5200),yy=H*(1.15-1.3*p*b.v),xx=W*b.x+Math.sin(pt/900+b.p)*W*.06,rr=Math.min(W,H)*b.r*(1+.18*Math.sin(pt/520+b.p)),gr=ctx.createRadialGradient(xx,yy,0,xx,yy,rr);
+        const c0=cols[b.c%cols.length];gr.addColorStop(0,c0);gr.addColorStop(.55,c0);gr.addColorStop(1,"rgba(0,0,0,0)");ctx.globalAlpha=.55*env;ctx.fillStyle=gr;ctx.beginPath();ctx.arc(xx,yy,rr,0,6.2832);ctx.fill()}
+      ctx.restore()}
     // dark plate for the digits and the ring track
     ctx.fillStyle=plate;ctx.beginPath();ctx.ellipse(cx,cy,this.rx*.93,this.ry*.93,0,0,6.2832);ctx.fill();
     ctx.strokeStyle=mineC;ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(cx,cy,this.rx*.93,this.ry*.93,0,0,6.2832);ctx.stroke();
@@ -1122,7 +1130,8 @@ function showHoroscope(i){
 document.addEventListener("pointerdown",e=>{
   if(cur!==astroTheme||rdBusy||e.target.closest("button,a,#tmenu"))return;
   const i=astroTheme.hit(e.clientX,e.clientY,e.pointerType==="touch"?1.6:1.2);if(i>=0){showHoroscope(i);return}
-  const k=astroTheme.bandAt(e.clientX,e.clientY);if(k>=0)astroTheme.groove(grooveOf(astroTheme.bands()[k]),e.clientX,e.clientY)});
+  if(astroTheme.bandAt(e.clientX,e.clientY)>=0)astroTheme.groove(e.clientX,e.clientY)});
+document.addEventListener("keydown",e=>{if(cur!==astroTheme||e.ctrlKey||e.metaKey||e.altKey||e.repeat||e.key.toLowerCase()!=="g")return;if(e.shiftKey)astroTheme.reset();else astroTheme.groove()});
 document.addEventListener("pointermove",e=>{if(cur!==astroTheme){return}const i=astroTheme.hit(e.clientX,e.clientY);astroTheme.hover=i;cv.style.cursor=(i>=0||astroTheme.bandAt(e.clientX,e.clientY)>=0)?"pointer":""});
 
 const RENDER={matrix:rainTheme,bold:rainTheme,steam:steamTheme,arcade:arcadeTheme,odyssey:odysseyTheme,reel:reelTheme,ubik:ubikTheme,valis:valisTheme,oracle:oracleTheme,tarot:tarotTheme,astro:astroTheme};
