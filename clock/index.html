@@ -76,6 +76,18 @@ svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2;stroke-l
 #hint{position:fixed;top:14px;left:0;right:0;text-align:center;color:var(--gd);font-size:11px;letter-spacing:.2em;
   text-transform:uppercase;opacity:.8;transition:opacity .4s;pointer-events:none}
 #hint.hide{opacity:0}
+/* theme menu */
+.mwrap{position:relative;display:inline-flex}
+#tmenu{position:absolute;left:0;bottom:calc(100% + 8px);min-width:210px;margin:0;padding:6px;list-style:none;z-index:8;
+  background:rgba(var(--veil),.94);border:1px solid color-mix(in srgb,var(--g) 55%,transparent);border-radius:2px;
+  box-shadow:0 0 24px rgba(0,0,0,.6);backdrop-filter:blur(4px)}
+#tmenu[hidden]{display:none}
+#tmenu button{width:100%;justify-content:flex-start;gap:12px;border-color:transparent;background:transparent;padding:10px 12px;backdrop-filter:none;text-align:left}
+#tmenu button[aria-checked=true]{background:color-mix(in srgb,var(--g) 18%,transparent)}
+#tmenu .sw{width:14px;height:14px;border-radius:50%;flex:none;border:1px solid rgba(255,255,255,.35)}
+#tmenu .k{margin-left:auto;opacity:.55;font-size:10px;letter-spacing:.08em}
+#bth .car{width:10px;height:10px;margin-left:2px;transition:transform .2s}
+#bth[aria-expanded=true] .car{transform:rotate(180deg)}
 @media (max-width:640px){#ctl{padding:12px}button,.back{padding:10px 11px;font-size:11px}}
 @media (prefers-reduced-motion:reduce){#time .c{transition:none}}
 </style>
@@ -87,14 +99,18 @@ svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2;stroke-l
   <div id="time" role="timer" aria-label="Current time"></div>
   <div id="date"></div>
 </div>
-<div id="hint">F fullscreen &middot; M theme &middot; T 12/24h &middot; D date &middot; double-click toggles fullscreen</div>
+<div id="hint">F fullscreen &middot; M themes &middot; T 12/24h &middot; D date &middot; double-click toggles fullscreen</div>
 <div id="ctl">
   <a class="back" href="../" title="Back to The Scientifiction Institute">&larr; Institute</a>
   <div class="btns">
-    <button id="bth" type="button" title="Change theme (M)">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7"/><rect x="13" y="4" width="7" height="7"/><rect x="4" y="13" width="7" height="7"/><rect x="13" y="13" width="7" height="7"/></svg>
-      <span id="bthl">Theme</span>
-    </button>
+    <div class="mwrap">
+      <button id="bth" type="button" title="Choose a theme (M)" aria-haspopup="menu" aria-expanded="false" aria-controls="tmenu">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7"/><rect x="13" y="4" width="7" height="7"/><rect x="4" y="13" width="7" height="7"/><rect x="13" y="13" width="7" height="7"/></svg>
+        <span id="bthl">Theme</span>
+        <svg class="car" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 15l7-7 7 7"/></svg>
+      </button>
+      <ul id="tmenu" role="menu" aria-label="Themes" hidden></ul>
+    </div>
     <button id="b24" type="button" aria-pressed="true" title="Toggle 12/24 hour (T)">24h</button>
     <button id="bdate" type="button" aria-pressed="true" title="Show or hide the date (D)">Date</button>
     <button id="bfs" type="button" title="Fullscreen (F)">
@@ -109,7 +125,7 @@ svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2;stroke-l
 "use strict";
 const store={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:v}catch(e){return d}},
              set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
-const THEMES=[{id:"matrix",name:"Matrix",bg:"#000800"},{id:"bold",name:"Matrix Bold",bg:"#000800"},{id:"steam",name:"Steampunk",bg:"#0b0603"},{id:"arcade",name:"Arcade",bg:"#06041a"},{id:"odyssey",name:"Odyssey",bg:"#02030a"}];
+const THEMES=[{id:"matrix",name:"Matrix",bg:"#000800",sw:"#22c24a"},{id:"bold",name:"Matrix Bold",bg:"#000800",sw:"#00ff41"},{id:"steam",name:"Steampunk",bg:"#0b0603",sw:"#ffb347"},{id:"arcade",name:"Arcade",bg:"#06041a",sw:"linear-gradient(135deg,#5ff3ff 50%,#ff4fd8 50%)"},{id:"odyssey",name:"Odyssey",bg:"#02030a",sw:"linear-gradient(135deg,#e9f1ff 50%,#1f5fb8 50%)"}];
 let themeIx=Math.max(0,THEMES.findIndex(t=>t.id===store.get("mc.theme","matrix")));
 let h24=store.get("mc.h24","1")==="1";
 let showDate=store.get("mc.date","1")==="1";
@@ -435,11 +451,37 @@ function sizeCanvas(){dpr=Math.min(window.devicePixelRatio||1,2);W=innerWidth;H=
 function setTheme(i,save){
   themeIx=(i+THEMES.length)%THEMES.length;const t=THEMES[themeIx];
   document.body.className="t-"+t.id+(document.body.classList.contains("nodate")?" nodate":"")+(document.body.classList.contains("idle")?" idle":"");
-  bthl.textContent=t.name;metaTheme.content=t.bg;
+  bthl.textContent=t.name;metaTheme.content=t.bg;markMenu();
   if(save)store.set("mc.theme",t.id);
   cur=RENDER[t.id];sizeCanvas();cur.init();
 }
-bth.onclick=()=>setTheme(themeIx+1,true);
+/* theme menu: opens on click or M; arrows, Enter, 1-5 and Esc work from the keyboard */
+const tmenu=document.getElementById("tmenu");
+THEMES.forEach((t,i)=>{
+  const li=document.createElement("li");li.setAttribute("role","none");
+  const b=document.createElement("button");b.type="button";b.setAttribute("role","menuitemradio");b.dataset.i=i;
+  b.innerHTML='<span class="sw" style="background:'+t.sw+'"></span><span>'+t.name+'</span><span class="k">'+(i+1)+'</span>';
+  b.onclick=()=>{setTheme(i,true);closeMenu(true)};
+  li.appendChild(b);tmenu.appendChild(li);
+});
+const items=()=>Array.from(tmenu.querySelectorAll("button"));
+function markMenu(){items().forEach((b,i)=>b.setAttribute("aria-checked",i===themeIx))}
+function menuOpen(){return !tmenu.hidden}
+function openMenu(){tmenu.hidden=false;bth.setAttribute("aria-expanded","true");markMenu();(items()[themeIx]||items()[0]).focus()}
+function closeMenu(refocus){tmenu.hidden=true;bth.setAttribute("aria-expanded","false");if(refocus)bth.focus()}
+bth.onclick=()=>menuOpen()?closeMenu(true):openMenu();
+tmenu.addEventListener("keydown",e=>{
+  const it=items(),i=it.indexOf(document.activeElement);
+  if(e.key==="ArrowDown"||e.key==="ArrowRight"){it[(i+1)%it.length].focus();e.preventDefault()}
+  else if(e.key==="ArrowUp"||e.key==="ArrowLeft"){it[(i-1+it.length)%it.length].focus();e.preventDefault()}
+  else if(e.key==="Home"){it[0].focus();e.preventDefault()}
+  else if(e.key==="End"){it[it.length-1].focus();e.preventDefault()}
+  else if(e.key==="Escape"){closeMenu(true);e.preventDefault();e.stopPropagation()}
+  else if(e.key==="Tab"){closeMenu(false)}
+  else if(/^[1-9]$/.test(e.key)&&it[+e.key-1]){it[+e.key-1].click();e.preventDefault()}
+});
+document.addEventListener("pointerdown",e=>{if(menuOpen()&&!e.target.closest(".mwrap"))closeMenu(false)});
+markMenu();
 addEventListener("resize",()=>{sizeCanvas();cur.init()});
 function loop(t){requestAnimationFrame(loop);tick();cur.frame(t)}
 setTheme(themeIx,false);requestAnimationFrame(loop);
@@ -465,7 +507,7 @@ document.addEventListener("dblclick",e=>{if(!e.target.closest("button,a"))toggle
 document.addEventListener("keydown",e=>{
   if(e.ctrlKey||e.metaKey||e.altKey)return;
   const k=e.key.toLowerCase();
-  if(k==="f")toggleFS();else if(k==="t")b24.click();else if(k==="d")bdate.click();else if(k==="m")bth.click();
+  if(k==="f")toggleFS();else if(k==="t")b24.click();else if(k==="d")bdate.click();else if(k==="m"){if(menuOpen())closeMenu(true);else openMenu()}
 });
 
 /* ================= controls fade when idle ================= */
@@ -473,7 +515,7 @@ const ctl=document.getElementById("ctl"),hint=document.getElementById("hint");le
 function kick(){
   ctl.classList.remove("hide");hint.classList.remove("hide");document.body.classList.remove("idle");
   clearTimeout(idleT);
-  idleT=setTimeout(()=>{ctl.classList.add("hide");hint.classList.add("hide");document.body.classList.add("idle")},3500);
+  idleT=setTimeout(()=>{if(menuOpen()){kick();return}ctl.classList.add("hide");hint.classList.add("hide");document.body.classList.add("idle")},3500);
 }
 ["mousemove","mousedown","touchstart","keydown"].forEach(ev=>addEventListener(ev,kick,{passive:true}));
 ctl.addEventListener("focusin",kick);kick();
