@@ -10,6 +10,9 @@
 @font-face{font-family:"Oxanium";font-weight:500;font-display:swap;src:url(oxanium-500.woff2) format("woff2")}
 @font-face{font-family:"Orbitron";font-weight:700;font-display:swap;src:url(orbitron-700.woff2) format("woff2")}
 @font-face{font-family:"Press Start 2P";font-weight:400;font-display:swap;src:url(pressstart2p-400.woff2) format("woff2")}
+@font-face{font-family:"Shrikhand";font-weight:400;font-display:swap;src:url(shrikhand-400.woff2) format("woff2")}
+@font-face{font-family:"Old Standard TT";font-weight:400;font-style:normal;font-display:swap;src:url(oldstandard-400.woff2) format("woff2")}
+@font-face{font-family:"Old Standard TT";font-weight:400;font-style:italic;font-display:swap;src:url(oldstandard-400i.woff2) format("woff2")}
 @font-face{font-family:"Cinzel";font-weight:600;font-display:swap;src:url(cinzel-600.woff2) format("woff2")}
 @font-face{font-family:"Cinzel";font-weight:700;font-display:swap;src:url(cinzel-700.woff2) format("woff2")}
 
@@ -95,6 +98,24 @@ body.t-tarot{--ff:"Cinzel",Georgia,"Times New Roman",serif;--bg:#0d0a1f;--g:#f4e
 #reading .tc .gl{font-size:clamp(12px,2vmin,17px);margin-top:.8vmin;line-height:1.3}
 #reading .tc .rv{letter-spacing:.2em;font-size:clamp(9px,1.4vmin,12px);color:#ff8f70;text-transform:uppercase;margin-top:.5vmin}
 @media (prefers-reduced-motion:reduce){#reading .fi{transform:rotateY(180deg)}#reading.on .fi{animation:none}}
+body.t-astro{--ff:"Shrikhand","Arial Rounded MT Bold",Georgia,serif;--bg:#2b1609;--g:#f6e3b4;--gd:#f0a640;--gl:rgba(240,166,64,.3);
+  --tw:400;--ts:min(8vw,17vh);--dw:.66em;--cw:.3em;--dwt:400;--dls:.1em;--ds:min(1.8vw,3.5vh);
+  --glow:.035em .035em 0 #b5472a,.07em .07em 0 #3a1a0a;--veil:36,17,8}
+body.t-astro #veil{display:none}
+body.t-astro #date{text-shadow:.07em .07em 0 #3a1a0a}
+#reading .paper{width:min(92vw,620px);box-sizing:border-box;padding:clamp(16px,3vmin,30px) clamp(18px,3.4vmin,36px);color:#3a2412;text-align:left;
+  background:linear-gradient(180deg,#f2e5c2,#e9d7a8);border:2px solid #3a2412;box-shadow:0 0 0 6px #f2e5c2,0 0 0 8px #3a2412,0 18px 50px rgba(0,0,0,.65);transform:rotate(-.7deg);font-family:"Old Standard TT",Georgia,serif}
+#reading .paper .mast{font-family:"Shrikhand",serif;font-size:clamp(26px,5.4vmin,46px);text-align:center;color:#b5472a;text-shadow:2px 2px 0 #3a2412;line-height:1}
+#reading .paper .dl{display:flex;justify-content:space-between;gap:12px;border-top:2px solid #3a2412;border-bottom:1px solid #3a2412;margin:1.4vmin 0;padding:.6vmin 0;font-size:clamp(10px,1.7vmin,14px);letter-spacing:.12em;text-transform:uppercase;font-family:"Old Standard TT",Georgia,serif}
+#reading .paper .head{display:flex;align-items:center;gap:clamp(12px,2.4vmin,22px);margin:1.6vmin 0 1vmin}
+#reading .paper .sym{width:clamp(54px,10vmin,86px);aspect-ratio:1;border-radius:50%;background:#e8742a;border:3px solid #3a2412;display:flex;align-items:center;justify-content:center;font-size:clamp(30px,6vmin,52px);color:#3a2412;font-family:"Segoe UI Symbol","Apple Symbols","Noto Sans Symbols","DejaVu Sans",sans-serif;box-shadow:4px 4px 0 #3a2412;flex:none}
+#reading .paper h2{margin:0;font-family:"Shrikhand",serif;font-weight:400;font-size:clamp(24px,5vmin,42px);color:#3a2412;line-height:1.05}
+#reading .paper .dt{font-style:italic;font-size:clamp(11px,1.9vmin,15px);margin-top:.4vmin}
+#reading .paper .txt{font-size:clamp(14px,2.5vmin,20px);line-height:1.5;margin:1.2vmin 0;text-align:justify;hyphens:auto}
+#reading .paper .txt::first-letter{font-family:"Shrikhand",serif;float:left;font-size:3.1em;line-height:.8;padding:.06em .1em 0 0;color:#b5472a}
+#reading .paper .lucky{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 14px;border-top:1px solid #3a2412;border-bottom:2px solid #3a2412;padding:.9vmin 0;font-size:clamp(10px,1.7vmin,14px);letter-spacing:.1em;text-transform:uppercase}
+#reading .paper .lucky b{color:#b5472a;font-weight:400;font-family:"Shrikhand",serif;letter-spacing:.04em;margin-left:.3em;font-size:1.25em}
+#reading .paper .fine{font-size:clamp(9px,1.4vmin,12px);font-style:italic;text-align:center;margin-top:1vmin;opacity:.8}
 body.t-oracle{--ff:"Cinzel",Georgia,"Times New Roman",serif;--bg:#040907;--g:#a9e8c9;--gd:#d9b25f;--gl:rgba(120,230,180,.28);
   --tw:600;--ts:min(9.8vw,25vh);--dw:.7em;--cw:.32em;--dwt:600;--dls:.34em;--ds:min(1.7vw,3.4vh);
   --glow:0 0 .04em rgba(190,255,225,.6),0 0 .3em rgba(120,230,180,.28);--veil:3,9,6}
@@ -194,7 +215,7 @@ svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2;stroke-l
 "use strict";
 const store={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:v}catch(e){return d}},
              set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
-const THEMES=[{id:"matrix",name:"Matrix",bg:"#000800",sw:"#22c24a"},{id:"bold",name:"Matrix Bold",bg:"#000800",sw:"#00ff41"},{id:"steam",name:"Steampunk",bg:"#0b0603",sw:"#ffb347"},{id:"arcade",name:"Arcade",bg:"#06041a",sw:"linear-gradient(135deg,#5ff3ff 50%,#ff4fd8 50%)"},{id:"odyssey",name:"Odyssey",bg:"#02030a",sw:"linear-gradient(135deg,#e9f1ff 50%,#1f5fb8 50%)"},{id:"reel",name:"Steamboat",bg:"#cfcfca",sw:"linear-gradient(135deg,#0c0c0c 50%,#f4f1e6 50%)"},{id:"ubik",name:"Ubik",bg:"#04080c",sw:"linear-gradient(135deg,#e2f6ff 50%,#ffb25a 50%)"},{id:"valis",name:"VALIS",bg:"#060202",sw:"linear-gradient(135deg,#ff7a4a 50%,#ff4fa3 50%)"},{id:"oracle",name:"Oracle",bg:"#040907",sw:"linear-gradient(135deg,#8fe3b8 50%,#ff6a45 50%)"},{id:"tarot",name:"Tarot",bg:"#0d0a1f",sw:"linear-gradient(135deg,#f0dfae 50%,#8c2230 50%)"}];
+const THEMES=[{id:"matrix",name:"Matrix",bg:"#000800",sw:"#22c24a"},{id:"bold",name:"Matrix Bold",bg:"#000800",sw:"#00ff41"},{id:"steam",name:"Steampunk",bg:"#0b0603",sw:"#ffb347"},{id:"arcade",name:"Arcade",bg:"#06041a",sw:"linear-gradient(135deg,#5ff3ff 50%,#ff4fd8 50%)"},{id:"odyssey",name:"Odyssey",bg:"#02030a",sw:"linear-gradient(135deg,#e9f1ff 50%,#1f5fb8 50%)"},{id:"reel",name:"Steamboat",bg:"#cfcfca",sw:"linear-gradient(135deg,#0c0c0c 50%,#f4f1e6 50%)"},{id:"ubik",name:"Ubik",bg:"#04080c",sw:"linear-gradient(135deg,#e2f6ff 50%,#ffb25a 50%)"},{id:"valis",name:"VALIS",bg:"#060202",sw:"linear-gradient(135deg,#ff7a4a 50%,#ff4fa3 50%)"},{id:"oracle",name:"Oracle",bg:"#040907",sw:"linear-gradient(135deg,#8fe3b8 50%,#ff6a45 50%)"},{id:"tarot",name:"Tarot",bg:"#0d0a1f",sw:"linear-gradient(135deg,#f0dfae 50%,#8c2230 50%)"},{id:"astro",name:"Astrology",bg:"#2b1609",sw:"linear-gradient(135deg,#e8742a 50%,#f6e3b4 50%)"}];
 let themeIx=Math.max(0,THEMES.findIndex(t=>t.id===store.get("mc.theme","matrix")));
 let h24=store.get("mc.h24","1")==="1";
 let showDate=store.get("mc.date","1")==="1";
@@ -995,7 +1016,7 @@ oracleTheme.egg=function(){throwReading()};
 /* generic triple-click (anywhere, or on a theme's hot spot) and the silent E key */
 let gTaps=[];
 document.addEventListener("pointerdown",e=>{
-  if(rdBusy||cur===oracleTheme||!cur.egg||e.target.closest("button,a,#tmenu"))return;
+  if(rdBusy||cur===oracleTheme||cur===astroTheme||!cur.egg||e.target.closest("button,a,#tmenu"))return;
   if(skewing()&&!(cur.hot)){/* a second triple-click ends a time-skew scene, below */}
   const hot=cur.hot,now=_dn();
   if(hot&&!hot.call(cur,e.clientX,e.clientY)){gTaps=[];return}
@@ -1009,7 +1030,69 @@ document.addEventListener("keydown",e=>{
   else if(k==="escape"&&skewing())skewEnd();
 });
 
-const RENDER={matrix:rainTheme,bold:rainTheme,steam:steamTheme,arcade:arcadeTheme,odyssey:odysseyTheme,reel:reelTheme,ubik:ubikTheme,valis:valisTheme,oracle:oracleTheme,tarot:tarotTheme};
+/* ================= Astrology: a 1970s newspaper-horoscope clock. Click your sign (or press E) ================= */
+const SIGNS=[["Aries","\u2648","Mar 21 \u2013 Apr 19","Fire","The Ram",[3,20],[4,19]],["Taurus","\u2649","Apr 20 \u2013 May 20","Earth","The Bull",[4,20],[5,20]],["Gemini","\u264A","May 21 \u2013 Jun 20","Air","The Twins",[5,21],[6,20]],
+ ["Cancer","\u264B","Jun 21 \u2013 Jul 22","Water","The Crab",[6,21],[7,22]],["Leo","\u264C","Jul 23 \u2013 Aug 22","Fire","The Lion",[7,23],[8,22]],["Virgo","\u264D","Aug 23 \u2013 Sep 22","Earth","The Maiden",[8,23],[9,22]],
+ ["Libra","\u264E","Sep 23 \u2013 Oct 22","Air","The Scales",[9,23],[10,22]],["Scorpio","\u264F","Oct 23 \u2013 Nov 21","Water","The Scorpion",[10,23],[11,21]],["Sagittarius","\u2650","Nov 22 \u2013 Dec 21","Fire","The Archer",[11,22],[12,21]],
+ ["Capricorn","\u2651","Dec 22 \u2013 Jan 19","Earth","The Sea-Goat",[12,22],[1,19]],["Aquarius","\u2652","Jan 20 \u2013 Feb 18","Air","The Water Bearer",[1,20],[2,18]],["Pisces","\u2653","Feb 19 \u2013 Mar 20","Water","The Fish",[2,19],[3,20]]];
+function sunSign(d){const m=d.getMonth()+1,day=d.getDate();for(let i=0;i<12;i++){const a=SIGNS[i][5],b=SIGNS[i][6];
+  if(a[0]<=b[0]){if((m>a[0]||(m===a[0]&&day>=a[1]))&&(m<b[0]||(m===b[0]&&day<=b[1])))return i}
+  else if((m>a[0]||(m===a[0]&&day>=a[1]))||(m<b[0]||(m===b[0]&&day<=b[1])))return i}return 0}
+const HS_OPEN=["The moon slips into a friendly corner of your chart, and doors you thought were stuck begin to swing.","A quiet morning gives way to a lively afternoon. Keep your calendar loose and your shoes comfortable.","Someone close to you has been waiting for a kind word. You have a few to spare today.","Mercury hums along in your favor, so say the thing you've been rehearsing.","An old idea you shelved comes back wearing a new coat. Try it on.","Money matters feel less tangled than they did last week. Sort the paperwork while the mood is right.","Your charm is running at full wattage today, though you may not notice until someone says so.","Venus nudges you toward the sensible choice, and for once the sensible choice is also the fun one.","A small delay is the universe's way of rerouting you past something you'd rather skip.","Today asks for patience and rewards it before supper."];
+const HS_MID=["At work, let a colleague take the credit if it keeps the peace; you'll collect it in other ways.","In matters of the heart, listen twice as long as you talk.","A phone call, a postcard, or a knock at the door brings welcome news.","Spend an hour on something with your hands: cook, fix, plant, or tune something up.","A friend's advice is sound, though it may arrive disguised as a joke.","Travel plans, even small ones, look favorable. A different route home has a surprise in it.","Trust your hunches about people; your read on the room is sharper than usual.","Family matters call for a light touch and a good meal.","Creative projects flourish after dark. Keep a pencil nearby.","Something you've been giving away for free is worth more than you've been charging."];
+const HS_CAUT=["Avoid signing anything before lunch.","Steer clear of gossip around the water cooler.","Don't lend what you can't afford to lose.","Resist the urge to have the last word.","A lukewarm friend may try to dim your groove; politely decline to be dimmed.","Skip the impulse purchase. The feeling passes faster than the receipt.","Beware of promising more than a weekend can hold.","Don't read between lines that were written plainly.","Be gentle with yourself around five o'clock.","Keep an umbrella handy, in every sense."];
+const HS_END=["Evening favors dancing, or at least tapping your foot.","By nightfall, you'll be glad you went.","Tomorrow looks brighter, and the day after that looks better still.","Trust the timing; it's better than yours.","End the day with a record you love and a window cracked open.","A small kindness returns, with interest.","Stay curious. The stars are only suggesting.","Someone is thinking of you fondly right now.","Put your feet up. You've earned it.","Say yes to the second invitation."];
+const HS_COLORS=["Harvest Gold","Avocado","Burnt Orange","Chocolate Brown","Rust","Teal","Mustard","Cream","Olive","Poppy Red","Sunflower","Copper"];
+function hsRng(seed){let x=2166136261;for(const ch of seed){x^=ch.charCodeAt(0);x=Math.imul(x,16777619)>>>0}return()=>{x=(Math.imul(x^(x>>>15),2246822519)>>>0);x^=x>>>13;x=Math.imul(x,3266489917)>>>0;x^=x>>>16;return(x>>>0)/4294967296}}
+function horoscope(i,d){const r=hsRng(i+"|"+d.getFullYear()+"-"+d.getMonth()+"-"+d.getDate()),pk=a=>a[Math.floor(r()*a.length)];
+  const m1=Math.floor(r()*HS_MID.length);let m2=Math.floor(r()*HS_MID.length);if(m2===m1)m2=(m2+1)%HS_MID.length;
+  const c=Math.floor(r()*12);let mate=Math.floor(r()*12);if(mate===i)mate=(mate+5)%12;
+  return {text:pk(HS_OPEN)+" "+HS_MID[m1]+" "+HS_MID[m2]+" "+pk(HS_CAUT)+" "+pk(HS_END),lucky:1+Math.floor(r()*99),color:HS_COLORS[c],mate:SIGNS[mate][0]}}
+const astroTheme={
+  hover:-1,
+  init(){this.setGeo()},
+  setGeo(){this.cx=W/2;this.cy=H*.5;const land=W>H;this.rx=Math.min(W*.42,land?H*.4:W*.42);this.ry=Math.min(H*.4,land?H*.4:H*.36);this.dr=Math.max(17,Math.min(W,H)*.05)},
+  pos(i){const th=(165+i*30)*Math.PI/180;return [this.cx+Math.cos(th)*this.rx,this.cy-Math.sin(th)*this.ry]},
+  hit(x,y,m){for(let i=0;i<12;i++){const p=this.pos(i);if(Math.hypot(x-p[0],y-p[1])<this.dr*(m||1.25))return i}return -1},
+  egg(){showHoroscope(+store.get("mc.sign",sunSign(new Date())))},
+  frame(t){
+    this.setGeo();const cx=this.cx,cy=this.cy,maxR=Math.hypot(W,H)/2,band=Math.max(W,H)*.05,br=reduce?0:Math.sin(t/2600)*band*.12;
+    ctx.fillStyle="#2b1609";ctx.fillRect(0,0,W,H);
+    const cols=["#e8742a","#f0a640","#f6e3b4","#7a8b2e","#b5472a","#4a2a14"];
+    const rmin=Math.min(this.rx,this.ry),u0=Math.max(W/2/this.rx,H/2/this.ry)*1.45+1,du=band/rmin;let k=0;
+    for(let u=u0;u>.78;u-=du,k++){ctx.fillStyle=cols[k%cols.length];ctx.beginPath();ctx.ellipse(cx,cy,this.rx*u+br,this.ry*u+br,0,0,6.2832);ctx.fill()}
+    // dark plate for the digits and the ring track
+    ctx.fillStyle="#241108";ctx.beginPath();ctx.ellipse(cx,cy,this.rx*.93,this.ry*.93,0,0,6.2832);ctx.fill();
+    ctx.strokeStyle="#f0a640";ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(cx,cy,this.rx*.93,this.ry*.93,0,0,6.2832);ctx.stroke();
+    ctx.strokeStyle="#f6e3b4";ctx.lineWidth=1.5;ctx.beginPath();ctx.ellipse(cx,cy,this.rx*.88,this.ry*.88,0,0,6.2832);ctx.stroke();
+    const sun=sunSign(new Date()),mine=+store.get("mc.sign",-1),dr=this.dr;
+    ctx.textAlign="center";ctx.textBaseline="middle";
+    for(let i=0;i<12;i++){const [x,y]=this.pos(i),hv=this.hover===i,rr=dr*(hv?1.14:1);
+      ctx.save();ctx.shadowColor="rgba(0,0,0,.55)";ctx.shadowOffsetX=3;ctx.shadowOffsetY=3;
+      ctx.fillStyle=(i===mine)?"#f0a640":"#f6e3b4";ctx.beginPath();ctx.arc(x,y,rr,0,6.2832);ctx.fill();ctx.restore();
+      ctx.strokeStyle="#4a2a14";ctx.lineWidth=3;ctx.beginPath();ctx.arc(x,y,rr,0,6.2832);ctx.stroke();
+      ctx.strokeStyle=i===sun?"#b5472a":"#4a2a14";ctx.lineWidth=i===sun?3:1;ctx.beginPath();ctx.arc(x,y,rr*.8,0,6.2832);ctx.stroke();
+      ctx.fillStyle="#4a2a14";ctx.font=Math.round(rr*1.05)+'px "Segoe UI Symbol","Apple Symbols","Noto Sans Symbols","Noto Sans Symbols 2","DejaVu Sans",sans-serif';ctx.fillText(SIGNS[i][1]+"\uFE0E",x,y+rr*.04);
+      if(i===sun){ctx.fillStyle="#e8742a";ctx.beginPath();ctx.arc(x+rr*.8,y-rr*.8,rr*.22,0,6.2832);ctx.fill();ctx.strokeStyle="#4a2a14";ctx.lineWidth=2;ctx.stroke()}
+      if(hv){const lx=cx+(x-cx)*.8,ly=cy+(y-cy)*.8;ctx.fillStyle="#f6e3b4";ctx.font=Math.max(11,Math.round(Math.min(W,H)*.022))+'px "Shrikhand",serif';ctx.shadowColor="#000";ctx.shadowBlur=6;ctx.fillText(SIGNS[i][0].toUpperCase(),lx,ly);ctx.shadowBlur=0}}
+  }};
+function showHoroscope(i){
+  if(rdBusy)return;rdBusy=true;store.set("mc.sign",String(i));
+  const d=new Date(),s=SIGNS[i],h=horoscope(i,d),ds=DAYS[d.getDay()]+", "+MONTHS[d.getMonth()]+" "+d.getDate()+", "+d.getFullYear();
+  rdBox.innerHTML='<div class="paper"><div class="mast">The Daily Stars</div><div class="dl"><span>'+ds+'</span><span>Your Horoscope</span></div>'+
+    '<div class="head"><div class="sym">'+s[1]+'&#xFE0E;</div><div><h2>'+s[0]+'</h2><div class="dt">'+s[2]+' &middot; '+s[3]+' &middot; '+s[4]+'</div></div></div>'+
+    '<p class="txt">'+h.text+'</p><div class="lucky"><span>Lucky number <b>'+h.lucky+'</b></span><span>Lucky color <b>'+h.color+'</b></span><span>Best match <b>'+h.mate+'</b></span></div>'+
+    '<div class="fine">For entertainment only. The stars incline; they do not compel.</div></div>';
+  rdEl.setAttribute("aria-label",s[0]+" horoscope for "+ds+". "+h.text+" Lucky number "+h.lucky+". Lucky color "+h.color+". Best match "+h.mate+".");
+  requestAnimationFrame(()=>requestAnimationFrame(()=>rdEl.classList.add("on")));
+  rdT1=setTimeout(endReading,42000);
+}
+document.addEventListener("pointerdown",e=>{
+  if(cur!==astroTheme||rdBusy||e.target.closest("button,a,#tmenu"))return;
+  const i=astroTheme.hit(e.clientX,e.clientY,e.pointerType==="touch"?1.6:1.2);if(i>=0)showHoroscope(i)});
+document.addEventListener("pointermove",e=>{if(cur!==astroTheme){return}const i=astroTheme.hit(e.clientX,e.clientY);astroTheme.hover=i;cv.style.cursor=i>=0?"pointer":""});
+
+const RENDER={matrix:rainTheme,bold:rainTheme,steam:steamTheme,arcade:arcadeTheme,odyssey:odysseyTheme,reel:reelTheme,ubik:ubikTheme,valis:valisTheme,oracle:oracleTheme,tarot:tarotTheme,astro:astroTheme};
 
 /* ================= theme switching + main loop ================= */
 const bth=document.getElementById("bth"),bthl=document.getElementById("bthl"),metaTheme=document.querySelector('meta[name=theme-color]');
@@ -1028,7 +1111,7 @@ const tmenu=document.getElementById("tmenu");
 THEMES.forEach((t,i)=>{
   const li=document.createElement("li");li.setAttribute("role","none");
   const b=document.createElement("button");b.type="button";b.setAttribute("role","menuitemradio");b.dataset.i=i;
-  b.innerHTML='<span class="sw" style="background:'+t.sw+'"></span><span>'+t.name+'</span><span class="k">'+((i+1)%10)+'</span>';
+  b.innerHTML='<span class="sw" style="background:'+t.sw+'"></span><span>'+t.name+'</span><span class="k">'+(i<10?(i+1)%10:"")+'</span>';
   b.onclick=()=>{setTheme(i,true);closeMenu(true)};
   li.appendChild(b);tmenu.appendChild(li);
 });
